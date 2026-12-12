@@ -1,18 +1,21 @@
-# React + Vite
+# Cookware Store
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Online cookware store built with React, Vite and Supabase, with M-Pesa payments.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://www.npmjs.com/package/@vitejs/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://www.npmjs.com/package/@vitejs/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+1. Install Node.js 20 or newer.
+2. Copy `.env.example` to `.env.local` and fill in the Supabase URL and anon key.
+3. Run `npm install`, then `npm run dev`.
 
-## React Compiler
+## Environment variables
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+See `.env.example`. Never commit `.env` or `.env.local`.
+M-Pesa secrets belong in Supabase secrets, never in `VITE_` variables.
 
-Note: This will impact Vite dev & build performances.
+## Folders
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check the [Vite TypeScript guide](https://vite.dev/guide/features#typescript) for more information.
+- `src/` the website
+- `supabase/migrations/` database setup scripts, run in number order
+- `supabase/functions/` M-Pesa payment functions
+- `docs/` project notes; `docs/old/` archived guides from the original build
