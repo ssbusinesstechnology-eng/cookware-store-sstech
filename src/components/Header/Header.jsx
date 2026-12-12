@@ -37,12 +37,10 @@ export function Header() {
   const [suggestions, setSuggestions] = useState([]);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [profileDropdownHovered, setProfileDropdownHovered] = useState(false);
-  const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const profileRef = useRef(null);
-  const currencyRef = useRef(null);
   const searchRef = useRef(null);
   const mobileMenuRef = useRef(null);
 
@@ -94,18 +92,16 @@ export function Header() {
     }
   }, [searchQuery, scope, products]);
 
-  const handleOutside = (e) => {
-    // Close dropdowns
-    if (!profileRef.current?.contains(e.target) && !profileDropdownHovered) setIsProfileOpen(false);
-    if (!currencyRef.current?.contains(e.target)) setIsCurrencyOpen(false);
-    if (!searchRef.current?.contains(e.target)) setSuggestions([]);
-    // Close mobile menu if clicked outside and it's open
-    if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
-      setIsMobileMenuOpen(false);
-    }
-  };
-
   useEffect(() => {
+    const handleOutside = (e) => {
+      // Close dropdowns
+      if (!profileRef.current?.contains(e.target) && !profileDropdownHovered) setIsProfileOpen(false);
+      if (!searchRef.current?.contains(e.target)) setSuggestions([]);
+      // Close mobile menu if clicked outside and it's open
+      if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
+        setIsMobileMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [isMobileMenuOpen, profileDropdownHovered]);
@@ -208,6 +204,16 @@ export function Header() {
 
           <div className="header-actions">
             <div className="icon-group">
+              <select
+                className="currency-select"
+                aria-label="Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value)}
+              >
+                {availableCurrencies.map(code => (
+                  <option key={code} value={code}>{code}</option>
+                ))}
+              </select>
               <div
                 className="profile-dropdown"
                 ref={profileRef}

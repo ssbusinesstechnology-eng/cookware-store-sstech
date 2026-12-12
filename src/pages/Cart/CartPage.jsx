@@ -76,9 +76,9 @@ export function CartPage() {
             <span>{formatPrice(getTotalPrice())}</span>
           </div>
           
-          <button className="checkout-btn">
+          <Link to="/checkout" className="checkout-btn">
             Proceed to Checkout
-          </button>
+          </Link>
           
           <Link to="/" className="continue-shopping">
             <ArrowLeft size={16} /> Continue Shopping

@@ -9,6 +9,7 @@ import PWAInstall from './components/PWAInstall/PWAInstall';
 import { Home } from './pages/Home/Home';
 import { ProductDetail } from './pages/ProductDetail/ProductDetail';
 import { CartPage } from './pages/Cart/CartPage';
+import { Checkout } from './pages/Checkout/Checkout';
 import { Login } from './pages/Login/Login';
 import { Register } from './pages/Register/Register';
 import { ForgotPassword } from './pages/ForgotPassword/ForgotPassword';
@@ -46,6 +47,7 @@ function App() {
                   <Route path="/search" element={<SearchResults />} />
                   <Route path="/loyalty" element={<LoyaltyProgram />} />
                   <Route path="/cart" element={<CartPage />} />
+                  <Route path="/checkout" element={<Checkout />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/login" element={<Login />} />
                   <Route path="/register" element={<Register />} />

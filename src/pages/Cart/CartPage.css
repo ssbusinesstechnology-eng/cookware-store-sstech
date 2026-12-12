@@ -168,6 +168,10 @@
 }
 
 .checkout-btn {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
   background: linear-gradient(135deg, #27ae60, #219653);
   color: white;
   border: none;
