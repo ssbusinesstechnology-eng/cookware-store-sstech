@@ -2,8 +2,6 @@ import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
-import { useCart } from '../../context/CartContext';
-import { useCurrency } from '../../context/CurrencyContext';
 import { Search, X, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import './SearchResults.css';
 
@@ -25,8 +23,6 @@ export function SearchResults() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { products } = useProducts();
-  const { addToCart } = useCart();
-  const { formatPrice, convertPrice } = useCurrency();
   const [results, setResults] = useState([]);
   const [didYouMean, setDidYouMean] = useState('');
   const [loading, setLoading] = useState(true);

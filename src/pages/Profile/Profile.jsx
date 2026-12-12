@@ -5,6 +5,16 @@ import { useNavigate } from "react-router-dom";
 import { useCurrency } from "../../context/CurrencyContext";
 import "./Profile.css";
 
+const emptyAddress = {
+  full_name: '',
+  phone: '',
+  address_line1: '',
+  address_line2: '',
+  city: '',
+  state: '',
+  postal_code: ''
+};
+
 export function Profile() {
   const navigate = useNavigate();
   const { formatPrice } = useCurrency();
@@ -13,6 +23,10 @@ export function Profile() {
   const [orders, setOrders] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [addresses, setAddresses] = useState([]);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [addressForm, setAddressForm] = useState(emptyAddress);
+  const [addressMessage, setAddressMessage] = useState('');
+  const [savingAddress, setSavingAddress] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -56,6 +70,40 @@ export function Profile() {
       .select('*')
       .eq('user_id', userId);
     if (!error) setAddresses(data || []);
+  };
+
+  const handleAddressChange = (e) => {
+    setAddressForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSaveAddress = async (e) => {
+    e.preventDefault();
+    setAddressMessage('');
+    if (!addressForm.full_name.trim() || !addressForm.address_line1.trim() || !addressForm.city.trim()) {
+      setAddressMessage('Please enter your name, address and city.');
+      return;
+    }
+    setSavingAddress(true);
+    const { error } = await supabase.from('user_addresses').insert([{
+      user_id: user.id,
+      full_name: addressForm.full_name.trim(),
+      phone: addressForm.phone.trim() || null,
+      address_line1: addressForm.address_line1.trim(),
+      address_line2: addressForm.address_line2.trim() || null,
+      city: addressForm.city.trim(),
+      state: addressForm.state.trim() || null,
+      postal_code: addressForm.postal_code.trim() || null,
+      country: 'Kenya',
+      is_default: addresses.length === 0
+    }]);
+    setSavingAddress(false);
+    if (error) {
+      setAddressMessage('Could not save the address: ' + error.message);
+      return;
+    }
+    setAddressForm(emptyAddress);
+    setShowAddressForm(false);
+    fetchAddresses(user.id);
   };
 
   const handleLogout = async () => {
@@ -185,7 +233,25 @@ export function Profile() {
                     {addr.is_default && <span className="default-tag">Default</span>}
                   </div>
                 ))}
-                <button className="add-address-card">+ Add New Address</button>
+                {showAddressForm ? (
+                  <form className="address-form" onSubmit={handleSaveAddress}>
+                    <h4>New address</h4>
+                    <input name="full_name" placeholder="Full name" aria-label="Full name" value={addressForm.full_name} onChange={handleAddressChange} />
+                    <input name="phone" placeholder="Phone (optional)" aria-label="Phone" value={addressForm.phone} onChange={handleAddressChange} />
+                    <input name="address_line1" placeholder="Address line 1" aria-label="Address line 1" value={addressForm.address_line1} onChange={handleAddressChange} />
+                    <input name="address_line2" placeholder="Address line 2 (optional)" aria-label="Address line 2" value={addressForm.address_line2} onChange={handleAddressChange} />
+                    <input name="city" placeholder="Town / City" aria-label="Town or city" value={addressForm.city} onChange={handleAddressChange} />
+                    <input name="state" placeholder="County (optional)" aria-label="County" value={addressForm.state} onChange={handleAddressChange} />
+                    <input name="postal_code" placeholder="Postal code (optional)" aria-label="Postal code" value={addressForm.postal_code} onChange={handleAddressChange} />
+                    {addressMessage && <p className="address-form-error">{addressMessage}</p>}
+                    <div className="address-form-actions">
+                      <button type="submit" disabled={savingAddress}>{savingAddress ? 'Saving...' : 'Save address'}</button>
+                      <button type="button" onClick={() => { setShowAddressForm(false); setAddressMessage(''); }}>Cancel</button>
+                    </div>
+                  </form>
+                ) : (
+                  <button className="add-address-card" onClick={() => setShowAddressForm(true)}>+ Add New Address</button>
+                )}
               </div>
             </div>
           )}

@@ -123,7 +123,7 @@ export function AdminPanel() {
       }
       setMessage({ type: 'success', text: `Successfully added ${productsToAdd.length} products` });
       setBulkText('');
-    } catch (err) {
+    } catch {
       setMessage({ type: 'error', text: 'Error in bulk addition format. Use: Name, Price, Category, Stock' });
     }
   };

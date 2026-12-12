@@ -8,24 +8,11 @@
  * - Payment verification
  */
 
-// M-Pesa Configuration (requires actual API credentials from Safaricom)
-export const MPESA_CONFIG = {
-  // Get these from Safaricom Daraja API
-  consumerKey: import.meta.env.VITE_MPESA_CONSUMER_KEY || 'your-consumer-key',
-  consumerSecret: import.meta.env.VITE_MPESA_CONSUMER_SECRET || 'your-consumer-secret',
-  shortCode: import.meta.env.VITE_MPESA_SHORT_CODE || '174379',
-  passkey: import.meta.env.VITE_MPESA_PASSKEY || 'your-passkey',
-  callbackUrl: import.meta.env.VITE_MPESA_CALLBACK_URL || 'https://your-domain.com/api/mpesa/callback',
-  anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || (typeof process !== 'undefined' ? process.env.SUPABASE_ANON_KEY : ''),
-};
-
-// Card Payment Configuration (Pesapal or Stripe)
-export const CARD_PAYMENT_CONFIG = {
-  provider: import.meta.env.VITE_CARD_PROVIDER || 'pesapal', // 'pesapal' or 'stripe'
-  pesapalConsumerKey: import.meta.env.VITE_PESAPAL_CONSUMER_KEY || 'your-key',
-  pesapalConsumerSecret: import.meta.env.VITE_PESAPAL_CONSUMER_SECRET || 'your-secret',
-  stripePublicKey: import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'your-stripe-key',
-};
+// Public Supabase settings used to call the payment Edge Functions.
+// M-Pesa secrets (consumer key, secret, passkey) are stored only as Supabase
+// secrets and are never placed in browser code.
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 /**
  * M-Pesa Payment Service
@@ -43,13 +30,13 @@ export const MpesaService = {
       const formattedPhone = formatPhoneNumber(phoneNumber);
       
       // Call the deployed Supabase Edge Function
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || (typeof process !== 'undefined' ? process.env.SUPABASE_URL : '');
+      const supabaseUrl = SUPABASE_URL;
       const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-SDK-push`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY)}`,
-          'apikey': MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY),
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'apikey': SUPABASE_ANON_KEY,
         },
         body: JSON.stringify({
           phoneNumber: formattedPhone,
@@ -66,7 +53,7 @@ export const MpesaService = {
       if (contentType && contentType.includes('application/json')) {
         try {
           data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty JSON response' };
-        } catch (e) {
+        } catch {
           data = { error: 'Invalid JSON response', details: text };
         }
       } else {
@@ -106,13 +93,13 @@ export const MpesaService = {
    */
   checkPaymentStatus: async (checkoutRequestId) => {
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || (typeof process !== 'undefined' ? process.env.SUPABASE_URL : '');
+      const supabaseUrl = SUPABASE_URL;
       const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-check-status`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY)}`,
-          'apikey': MPESA_CONFIG.anonKey || (import.meta.env.VITE_SUPABASE_ANON_KEY),
+          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          'apikey': SUPABASE_ANON_KEY,
         },
         body: JSON.stringify({
           checkoutRequestId: checkoutRequestId,
@@ -127,7 +114,7 @@ export const MpesaService = {
       const text = await response.text();
       try {
         return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
-      } catch (e) {
+      } catch {
         return { success: false, message: 'Invalid JSON response from server', details: text };
       }
     } catch (error) {
@@ -176,7 +163,7 @@ export const PesapalService = {
       let data;
       try {
         data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty response from server' };
-      } catch (e) {
+      } catch {
         data = { error: 'Invalid JSON response from server', details: text };
       }
 
@@ -222,7 +209,7 @@ export const PesapalService = {
       const text = await response.text();
       try {
         return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
-      } catch (e) {
+      } catch {
         return { success: false, message: 'Invalid JSON response from server', details: text };
       }
     } catch (error) {
