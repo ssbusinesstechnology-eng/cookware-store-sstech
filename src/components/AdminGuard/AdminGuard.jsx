@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../utils/supabaseClient';
 import { useNavigate } from 'react-router-dom';
-import { ADMIN_EMAIL } from '../../utils/constants';
+import { checkIsStaff } from '../../utils/staff';
 import './AdminGuard.css';
 
 export function AdminGuard({ children }) {
@@ -19,23 +19,9 @@ export function AdminGuard({ children }) {
       return false;
     }
 
-    const userEmail = currentSession.user.email;
-    
-    // Admin always has access
-    if (userEmail === ADMIN_EMAIL) {
-      setIsAuthorized(true);
-      return true;
-    }
-
-    // Check if the user is an employee
+    // The database decides who is staff.
     try {
-      const { data, error } = await supabase
-        .from('employees')
-        .select('email')
-        .eq('email', userEmail)
-        .single();
-      
-      const authorized = !!data && !error;
+      const authorized = await checkIsStaff();
       setIsAuthorized(authorized);
       return authorized;
     } catch (err) {

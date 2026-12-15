@@ -1,10 +1,8 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../context/ProductContext';
 import { useCart } from '../../context/CartContext';
-import { ShoppingCart, ArrowLeft, Minus, Plus, CreditCard, Loader } from 'lucide-react';
+import { ShoppingCart, ArrowLeft, Minus, Plus, CreditCard } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { MpesaService } from '../../utils/paymentService';
-import { supabase } from '../../utils/supabaseClient';
 import { ImageGallery } from '../../components/ImageGallery';
 import './ProductDetail.css';
 
@@ -16,12 +14,6 @@ export function ProductDetail() {
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('mpesa');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [processingPayment, setProcessingPayment] = useState(false);
-  const [paymentMessage, setPaymentMessage] = useState({ type: '', text: '' });
-
   useEffect(() => {
     if (!loading) {
       const foundProduct = products.find(p => p.id === id);
@@ -29,61 +21,11 @@ export function ProductDetail() {
     }
   }, [id, products, loading]);
 
-  const handlePayNow = async () => {
-    setPaymentMessage({ type: '', text: '' });
-
-    if (!phoneNumber.trim()) {
-      setPaymentMessage({ type: 'error', text: 'Please enter your phone number' });
-      return;
-    }
-
-    // Validate phone number format
-    const phoneRegex = /^(0|\+?254)\d{9}$/;
-    if (!phoneRegex.test(phoneNumber)) {
-      setPaymentMessage({ type: 'error', text: 'Please enter a valid phone number (e.g., 0712345678)' });
-      return;
-    }
-
-    setProcessingPayment(true);
-    const totalAmount = product.price * quantity;
-    const orderRef = `ORD-${Date.now()}`;
-
-    try {
-      if (paymentMethod === 'mpesa') {
-        // Get current user ID if logged in
-        const { data: { session } } = await supabase.auth.getSession();
-        const userId = session?.user?.id || null;
-
-        const result = await MpesaService.initiateStkPush(phoneNumber, totalAmount, orderRef, userId);
-        
-        if (result.success) {
-          setPaymentMessage({ type: 'success', text: result.message });
-          
-          // Store order info for reference
-          localStorage.setItem('lastOrder', JSON.stringify({
-            product: product.name,
-            quantity: quantity,
-            amount: totalAmount,
-            phone: phoneNumber,
-            orderRef: orderRef,
-            timestamp: new Date().toISOString(),
-          }));
-
-          // Close modal after 3 seconds
-          setTimeout(() => {
-            setShowPaymentModal(false);
-            setPhoneNumber('');
-            navigate('/cart');
-          }, 3000);
-        } else {
-          setPaymentMessage({ type: 'error', text: result.message });
-        }
-      }
-    } catch (error) {
-      setPaymentMessage({ type: 'error', text: `Payment error: ${error.message}` });
-    } finally {
-      setProcessingPayment(false);
-    }
+  // "Buy Now" adds the item to the cart and goes straight to checkout, so every
+  // purchase is saved as an order and paid the same way.
+  const handleBuyNow = () => {
+    addToCart(product, quantity);
+    navigate('/checkout');
   };
 
   if (loading) return <div className="loading"><div className="spinner"></div></div>;
@@ -173,102 +115,16 @@ export function ProductDetail() {
 
               <button 
                 className="pay-now-btn"
-                onClick={() => setShowPaymentModal(true)}
+                onClick={handleBuyNow}
                 disabled={!product.in_stock}
               >
                 <CreditCard size={20} />
-                Pay Now
+                Buy Now
               </button>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Payment Modal */}
-      {showPaymentModal && (
-        <div className="payment-modal-overlay" onClick={() => !processingPayment && setShowPaymentModal(false)}>
-          <div className="payment-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>Quick Payment</h2>
-              <button 
-                className="close-btn" 
-                onClick={() => setShowPaymentModal(false)}
-                disabled={processingPayment}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="modal-body">
-              <div className="order-summary">
-                <p><strong>{product.name}</strong></p>
-                <p>Quantity: {quantity}</p>
-                <p className="amount">Amount: <strong>KES {totalPrice.toLocaleString()}</strong></p>
-              </div>
-
-              {paymentMessage.text && (
-                <div className={`message ${paymentMessage.type}`}>
-                  {paymentMessage.text}
-                </div>
-              )}
-
-              <div className="payment-method-selector">
-                <label className="radio-label">
-                  <input
-                    type="radio"
-                    value="mpesa"
-                    checked={paymentMethod === 'mpesa'}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    disabled={processingPayment}
-                  />
-                  <span>📱 M-Pesa</span>
-                </label>
-              </div>
-
-              <div className="form-group">
-                <label htmlFor="phone">Phone Number</label>
-                <input
-                  id="phone"
-                  type="tel"
-                  placeholder="0712345678"
-                  value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  disabled={processingPayment}
-                  pattern="(0|\+?254)\d{9}"
-                />
-                <small>Format: 0712345678 or +254712345678</small>
-              </div>
-
-              <div className="modal-actions">
-                <button
-                  className="cancel-btn"
-                  onClick={() => setShowPaymentModal(false)}
-                  disabled={processingPayment}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="pay-btn"
-                  onClick={handlePayNow}
-                  disabled={processingPayment}
-                >
-                  {processingPayment ? (
-                    <>
-                      <Loader size={18} className="spinner-icon" />
-                      Processing...
-                    </>
-                  ) : (
-                    <>
-                      <CreditCard size={18} />
-                      Pay KES {totalPrice.toLocaleString()}
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

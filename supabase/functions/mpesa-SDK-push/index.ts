@@ -1,219 +1,166 @@
+// Starts an M-Pesa STK Push for an order the signed-in customer has already
+// placed (via the place_order database function). The amount is read from the
+// order, never from the browser.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.86.0';
 import { Buffer } from 'https://deno.land/std@0.177.0/node/buffer.ts';
+import { corsHeaders, getCaller, json, mpesaBaseUrl, serviceClient } from '../_shared/common.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-interface StkPushPayload {
-  amount: number;
-  phoneNumber: string;
-  orderId: string;
-  userId?: string;
+function formatPhone(raw: string): string {
+  let p = String(raw ?? '').replace(/[\s-]/g, '').replace(/^\+/, '');
+  if (p.startsWith('0')) p = '254' + p.slice(1);
+  return p;
 }
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method Not Allowed' }, 405);
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  const supabaseClient = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', // Use service role key for RLS bypass
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    },
-  );
+  const db = serviceClient();
 
   try {
-    const requestText = await req.text();
-    if (!requestText) {
-      return new Response(JSON.stringify({ error: 'Request body is empty' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const user = await getCaller(req, db);
+    if (!user) return json({ error: 'Please sign in to pay' }, 401);
 
-    let payload: StkPushPayload;
+    let payload: { orderRef?: string; phoneNumber?: string };
     try {
-      payload = JSON.parse(requestText);
-    } catch (e) {
-      return new Response(JSON.stringify({ error: 'Invalid JSON in request body', details: requestText }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      payload = await req.json();
+    } catch {
+      return json({ error: 'Invalid request' }, 400);
     }
 
-    const { amount, phoneNumber, orderId, userId } = payload;
+    const phone = formatPhone(payload.phoneNumber ?? '');
+    const orderRef = String(payload.orderRef ?? '');
+    if (!orderRef) return json({ error: 'Missing order reference' }, 400);
+    if (!/^254[17]\d{8}$/.test(phone)) return json({ error: 'Invalid M-Pesa phone number' }, 400);
 
-    if (!amount || !phoneNumber || !orderId) {
-      return new Response(JSON.stringify({ error: 'Missing amount, phoneNumber, or orderId' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    // The order must be this customer's own and still waiting for payment.
+    const { data: order, error: orderError } = await db
+      .from('orders')
+      .select('id, order_ref, user_id, total_amount, status, payment_status, payment_method')
+      .eq('order_ref', orderRef)
+      .eq('user_id', user.id)
+      .maybeSingle();
+    if (orderError) {
+      console.error('Order lookup error:', orderError);
+      return json({ error: 'Could not load your order' }, 500);
+    }
+    if (!order) return json({ error: 'Order not found' }, 404);
+    if (order.payment_method !== 'mpesa' || order.status !== 'pending' ||
+        !['pending', 'failed', 'cancelled'].includes(order.payment_status)) {
+      return json({ error: 'This order cannot be paid any more' }, 409);
     }
 
-    const MPESA_CONSUMER_KEY = Deno.env.get('MPESA_CONSUMER_KEY');
-    const MPESA_CONSUMER_SECRET = Deno.env.get('MPESA_CONSUMER_SECRET');
-    const MPESA_SHORTCODE = Deno.env.get('MPESA_SHORTCODE');
-    const MPESA_PASSKEY = Deno.env.get('MPESA_PASSKEY');
-    const MPESA_CALLBACK_URL = Deno.env.get('MPESA_CALLBACK_URL');
-
-    const missingVars = [];
-    if (!MPESA_CONSUMER_KEY) missingVars.push('MPESA_CONSUMER_KEY');
-    if (!MPESA_CONSUMER_SECRET) missingVars.push('MPESA_CONSUMER_SECRET');
-    if (!MPESA_SHORTCODE) missingVars.push('MPESA_SHORTCODE');
-    if (!MPESA_PASSKEY) missingVars.push('MPESA_PASSKEY');
-    if (!MPESA_CALLBACK_URL) missingVars.push('MPESA_CALLBACK_URL');
-
-    if (missingVars.length > 0) {
-      return new Response(JSON.stringify({ 
-        error: 'M-Pesa environment variables not set on Supabase', 
-        details: `Missing: ${missingVars.join(', ')}. Use 'supabase secrets set' to add them.` 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    // Do not send a second prompt while the first is still fresh.
+    const since = new Date(Date.now() - 90_000).toISOString();
+    const { data: recent } = await db
+      .from('mpesa_transactions')
+      .select('id')
+      .eq('order_id', order.order_ref)
+      .eq('status', 'pending')
+      .gte('created_at', since)
+      .limit(1);
+    if (recent && recent.length > 0) {
+      return json({ error: 'A payment request was just sent. Check your phone, or wait a minute and try again.' }, 409);
     }
 
-    // 1. Get M-Pesa Access Token
-    const authString = Buffer.from(`${MPESA_CONSUMER_KEY}:${MPESA_CONSUMER_SECRET}`).toString('base64');
-    const tokenRes = await fetch('https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials', {
-      headers: {
-        Authorization: `Basic ${authString}`,
-      },
+    const amount = Math.round(Number(order.total_amount));
+    if (!(amount >= 1)) return json({ error: 'Invalid order amount' }, 400);
+
+    const key = Deno.env.get('MPESA_CONSUMER_KEY');
+    const secret = Deno.env.get('MPESA_CONSUMER_SECRET');
+    const shortcode = Deno.env.get('MPESA_SHORTCODE');
+    const passkey = Deno.env.get('MPESA_PASSKEY');
+    const callbackUrl = Deno.env.get('MPESA_CALLBACK_URL');
+    const missing = Object.entries({
+      MPESA_CONSUMER_KEY: key, MPESA_CONSUMER_SECRET: secret, MPESA_SHORTCODE: shortcode,
+      MPESA_PASSKEY: passkey, MPESA_CALLBACK_URL: callbackUrl,
+    }).filter(([, v]) => !v).map(([k]) => k);
+    if (missing.length > 0) {
+      console.error('Missing secrets:', missing.join(', '));
+      return json({ error: 'Payments are not set up yet. Please contact the shop.' }, 500);
+    }
+
+    const base = mpesaBaseUrl();
+
+    // 1. Access token
+    const authString = Buffer.from(`${key}:${secret}`).toString('base64');
+    const tokenRes = await fetch(`${base}/oauth/v1/generate?grant_type=client_credentials`, {
+      headers: { Authorization: `Basic ${authString}` },
     });
-    
     if (!tokenRes.ok) {
-      const errorText = await tokenRes.text();
-      console.error('Safaricom Token Error:', errorText);
-      return new Response(JSON.stringify({ 
-        error: 'Failed to authenticate with Safaricom', 
-        details: errorText 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error('Safaricom token error:', tokenRes.status, await tokenRes.text());
+      return json({ error: 'Could not reach M-Pesa. Please try again.' }, 502);
     }
-
-    const tokenText = await tokenRes.text();
-    let access_token: string | null = null;
+    let accessToken: string | undefined;
     try {
-      const tokenData = JSON.parse(tokenText);
-      access_token = tokenData.access_token;
-    } catch (e) {
-      console.error('Failed to parse Safaricom token response:', tokenText);
-      return new Response(JSON.stringify({ 
-        error: 'Invalid response from Safaricom token API', 
-        details: tokenText 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      accessToken = (await tokenRes.json()).access_token;
+    } catch {
+      console.error('Unreadable Safaricom token response');
     }
+    if (!accessToken) return json({ error: 'Could not reach M-Pesa. Please try again.' }, 502);
 
-    if (!access_token) {
-      return new Response(JSON.stringify({ error: 'M-Pesa access token missing in response' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-
-    // 2. Initiate STK Push
+    // 2. STK Push
     const timestamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14);
-    const password = Buffer.from(`${MPESA_SHORTCODE}${MPESA_PASSKEY}${timestamp}`).toString('base64');
-
-    const sdkPushPayload = {
-      BusinessShortCode: MPESA_SHORTCODE,
-      Password: password,
-      Timestamp: timestamp,
-      TransactionType: 'CustomerPayBillOnline',
-      Amount: amount,
-      PartyA: phoneNumber,
-      PartyB: MPESA_SHORTCODE,
-      PhoneNumber: phoneNumber,
-      CallBackURL: MPESA_CALLBACK_URL,
-      AccountReference: orderId,
-      TransactionDesc: `Payment for Order ${orderId}`,
-    };
-
-    const sdkPushRes = await fetch('https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest', {
+    const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString('base64');
+    const pushRes = await fetch(`${base}/mpesa/stkpush/v1/processrequest`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${access_token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(sdkPushPayload),
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        BusinessShortCode: shortcode,
+        Password: password,
+        Timestamp: timestamp,
+        TransactionType: 'CustomerPayBillOnline',
+        Amount: amount,
+        PartyA: phone,
+        PartyB: shortcode,
+        PhoneNumber: phone,
+        CallBackURL: callbackUrl,
+        AccountReference: order.order_ref,
+        TransactionDesc: `Order ${order.order_ref}`,
+      }),
     });
-    
-    const sdkPushText = await sdkPushRes.text();
-    let sdkPushData: any;
+    const pushText = await pushRes.text();
+    let push: any;
     try {
-      sdkPushData = JSON.parse(sdkPushText);
-    } catch (e) {
-      console.error('Failed to parse Safaricom response:', sdkPushText);
-      sdkPushData = { ResponseCode: '999', ResponseDescription: sdkPushText || 'Empty response from Safaricom' };
+      push = JSON.parse(pushText);
+    } catch {
+      console.error('Unreadable Safaricom STK response:', pushText);
+      push = { ResponseCode: '999', ResponseDescription: 'Empty response from Safaricom' };
+    }
+    if (push.ResponseCode !== '0') {
+      console.error('STK push rejected:', push.ResponseCode, push.ResponseDescription);
+      return json({ error: 'M-Pesa could not send the request. Check the number and try again.' }, 502);
     }
 
-    if (sdkPushData.ResponseCode !== '0') {
-      console.error('SDK Push Error:', sdkPushData.ResponseCode, sdkPushData.ResponseDescription);
-      return new Response(JSON.stringify({ error: sdkPushData.ResponseDescription || 'SDK Push failed' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    // 3. Store initial transaction details in Supabase
-    const { data, error } = await supabaseClient.from('mpesa_transactions').insert({
-      checkout_request_id: sdkPushData.CheckoutRequestID,
-      merchant_request_id: sdkPushData.MerchantRequestID,
-      phone_number: phoneNumber,
-      amount: amount,
-      order_id: orderId,
-      user_id: userId || null,
+    // 3. Record the transaction so the callback can find the order.
+    const { error: insertError } = await db.from('mpesa_transactions').insert({
+      checkout_request_id: push.CheckoutRequestID,
+      merchant_request_id: push.MerchantRequestID,
+      phone_number: phone,
+      amount,
+      order_id: order.order_ref,
+      user_id: user.id,
       status: 'pending',
-      result_code: sdkPushData.ResponseCode,
-      result_desc: sdkPushData.ResponseDescription,
+      result_code: 0,
+      result_desc: push.ResponseDescription,
     });
-
-    if (error) {
-      console.error('Supabase insert error:', error);
-      return new Response(JSON.stringify({ error: 'Failed to save transaction details' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (insertError) {
+      console.error('Transaction insert error:', insertError);
+      return json({ error: 'The request was sent but could not be saved. Please contact the shop before paying again.' }, 500);
     }
 
-    return new Response(JSON.stringify({
+    // A retry after a failed attempt makes the order payable again.
+    if (order.payment_status !== 'pending') {
+      await db.from('orders').update({ payment_status: 'pending' }).eq('id', order.id);
+    }
+
+    return json({
       success: true,
       message: 'STK Push initiated successfully',
-      checkoutRequestId: sdkPushData.CheckoutRequestID,
-      merchantRequestId: sdkPushData.MerchantRequestID,
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      checkoutRequestId: push.CheckoutRequestID,
     });
-
   } catch (error) {
     console.error('Edge Function Error:', error);
-    return new Response(JSON.stringify({ error: error.message || 'Internal Server Error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: 'Something went wrong. Please try again.' }, 500);
   }
 });

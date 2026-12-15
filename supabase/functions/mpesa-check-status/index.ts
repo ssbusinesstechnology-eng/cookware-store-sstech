@@ -1,106 +1,42 @@
+// Lets the signed-in customer read the state of their own payment.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.86.0';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
-
-interface CheckStatusPayload {
-  checkoutRequestId: string;
-}
+import { corsHeaders, getCaller, json, serviceClient } from '../_shared/common.ts';
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method Not Allowed' }, 405);
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  const supabaseClient = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', // Use service role key for RLS bypass
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    },
-  );
-
+  const db = serviceClient();
   try {
-    const requestText = await req.text();
-    if (!requestText) {
-      return new Response(JSON.stringify({ error: 'Request body is empty' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const user = await getCaller(req, db);
+    if (!user) return json({ error: 'Please sign in' }, 401);
 
-    let payload: CheckStatusPayload;
-    try {
-      payload = JSON.parse(requestText);
-    } catch (e) {
-      return new Response(JSON.stringify({ error: 'Invalid JSON in request body' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
+    const body = await req.json().catch(() => ({}));
+    const checkoutRequestId = String(body?.checkoutRequestId ?? '');
+    if (!checkoutRequestId) return json({ error: 'Missing checkoutRequestId' }, 400);
 
-    const { checkoutRequestId } = payload;
-
-    if (!checkoutRequestId) {
-      return new Response(JSON.stringify({ error: 'Missing checkoutRequestId' }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    const { data, error } = await supabaseClient
+    const { data, error } = await db
       .from('mpesa_transactions')
       .select('status, mpesa_receipt_number, amount, result_code, result_desc')
       .eq('checkout_request_id', checkoutRequestId)
-      .single();
-
+      .eq('user_id', user.id)
+      .maybeSingle();
     if (error) {
-      console.error('Supabase query error:', error);
-      return new Response(JSON.stringify({ error: 'Failed to retrieve transaction status' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error('Status query error:', error);
+      return json({ error: 'Failed to retrieve transaction status' }, 500);
     }
+    if (!data) return json({ error: 'Transaction not found' }, 404);
 
-    if (!data) {
-      return new Response(JSON.stringify({ error: 'Transaction not found' }), {
-        status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-
-    return new Response(JSON.stringify({
+    return json({
       success: true,
       status: data.status,
       mpesaReceiptNumber: data.mpesa_receipt_number,
       amount: data.amount,
       resultCode: data.result_code,
       resultDesc: data.result_desc,
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
-
   } catch (error) {
     console.error('Edge Function Error:', error);
-    return new Response(JSON.stringify({ error: error.message || 'Internal Server Error' }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return json({ error: 'Something went wrong' }, 500);
   }
 });

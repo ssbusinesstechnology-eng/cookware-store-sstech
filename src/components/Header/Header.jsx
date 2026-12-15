@@ -6,7 +6,7 @@ import { useProducts } from '../../context/ProductContext';
 import { useState, useRef, useEffect } from 'react';
 import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
-import { ADMIN_EMAIL } from '../../utils/constants';
+import { checkIsStaff } from '../../utils/staff';
 import './Header.css';
 
 const categories = [
@@ -54,19 +54,7 @@ export function Header() {
         return;
       }
 
-      const userEmail = session.user.email;
-      if (userEmail === ADMIN_EMAIL) {
-        setIsAuthorized(true);
-        return;
-      }
-
-      const { data: employee } = await supabase
-        .from('employees')
-        .select('email')
-        .eq('email', userEmail)
-        .single();
-
-      setIsAuthorized(!!employee);
+      setIsAuthorized(await checkIsStaff());
     };
 
     checkAuth();

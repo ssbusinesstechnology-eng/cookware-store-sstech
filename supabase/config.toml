@@ -386,3 +386,16 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+# M-Pesa payment functions. The platform's built-in JWT check is switched off
+# because the functions check the signed-in customer themselves (the newer
+# publishable keys are not JWTs), and Safaricom's callback sends no login at all.
+# The callback is protected by a secret in its URL instead (see docs/payments.md).
+[functions.mpesa-SDK-push]
+verify_jwt = false
+
+[functions.mpesa-check-status]
+verify_jwt = false
+
+[functions.mpesa-callback]
+verify_jwt = false
