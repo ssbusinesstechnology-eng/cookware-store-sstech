@@ -1,118 +1,94 @@
+// Receives Safaricom's payment result. Safaricom sends no login, so the URL
+// carries a secret (MPESA_CALLBACK_SECRET) that must match, and the payment is
+// only accepted for a transaction we started ourselves.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.86.0';
+import { serviceClient } from '../_shared/common.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+// Safaricom wants HTTP 200 with this body whatever happens.
+const ack = () =>
+  new Response(JSON.stringify({ ResultCode: 0, ResultDesc: 'Accepted' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
 serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
+
+  const expected = Deno.env.get('MPESA_CALLBACK_SECRET');
+  const given = new URL(req.url).searchParams.get('secret');
+  if (!expected || given !== expected) {
+    console.error('Callback rejected: missing or wrong secret');
+    return new Response('Forbidden', { status: 403 });
   }
 
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
-
-  const supabaseClient = createClient(
-    Deno.env.get('SUPABASE_URL') ?? '',
-    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', // Use service role key for RLS bypass
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
-    },
-  );
+  const db = serviceClient();
 
   try {
-    const requestText = await req.text();
-    if (!requestText) {
-      return new Response(JSON.stringify({ ResponseCode: '1', ResponseDescription: 'Empty body' }), {
-        status: 200, // M-Pesa prefers 200 even for errors
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    const payload = await req.json().catch(() => null);
+    const stk = payload?.Body?.stkCallback;
+    if (!stk?.CheckoutRequestID) {
+      console.error('Callback ignored: no stkCallback in body');
+      return ack();
     }
 
-    let payload: any;
-    try {
-      payload = JSON.parse(requestText);
-    } catch (e) {
-      console.error('Failed to parse callback JSON:', requestText);
-      return new Response(JSON.stringify({ ResponseCode: '1', ResponseDescription: 'Invalid JSON' }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
-    }
-    
-    console.log('M-Pesa callback received:', JSON.stringify(payload, null, 2));
+    const { CheckoutRequestID, ResultCode, ResultDesc, CallbackMetadata } = stk;
 
-    // The standard property name is stkCallback, not sdkCallback
-    const stkCallback = payload.Body.stkCallback || payload.Body.sdkCallback;
-
-    if (!stkCallback) {
-      console.error('Invalid M-Pesa callback structure: stkCallback missing');
-      return new Response(JSON.stringify({ ResponseCode: '1', ResponseDescription: 'Invalid structure' }), {
-        status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    let receipt: string | null = null;
+    let paidAmount: number | null = null;
+    for (const item of CallbackMetadata?.Item ?? []) {
+      if (item.Name === 'MpesaReceiptNumber') receipt = String(item.Value);
+      if (item.Name === 'Amount') paidAmount = Number(item.Value);
     }
 
-    const {
-      CheckoutRequestID,
-      ResultCode,
-      ResultDesc,
-      CallbackMetadata,
-    } = stkCallback;
-
-    let MpesaReceiptNumber = null;
-    let Amount = null;
-    let TransactionDate = null;
-
-    if (CallbackMetadata && CallbackMetadata.Item) {
-      for (const item of CallbackMetadata.Item) {
-        if (item.Name === 'MpesaReceiptNumber') MpesaReceiptNumber = item.Value;
-        if (item.Name === 'Amount') Amount = item.Value;
-        if (item.Name === 'TransactionDate') TransactionDate = item.Value;
-      }
+    const { data: tx, error: txError } = await db
+      .from('mpesa_transactions')
+      .select('id, status, order_id')
+      .eq('checkout_request_id', CheckoutRequestID)
+      .maybeSingle();
+    if (txError) {
+      console.error('Transaction lookup error:', txError);
+      return ack();
     }
+    if (!tx) {
+      console.error('Callback for unknown transaction:', CheckoutRequestID);
+      return ack();
+    }
+    if (tx.status !== 'pending') return ack(); // already processed
 
-    const transactionStatus = ResultCode === 0 ? 'completed' : 'failed';
+    const succeeded = Number(ResultCode) === 0;
+    const cancelled = Number(ResultCode) === 1032; // customer dismissed the prompt
 
-    const { data, error } = await supabaseClient
+    const { error: updateError } = await db
       .from('mpesa_transactions')
       .update({
-        status: transactionStatus,
-        mpesa_receipt_number: MpesaReceiptNumber,
-        result_code: ResultCode,
+        status: succeeded ? 'completed' : cancelled ? 'cancelled' : 'failed',
+        mpesa_receipt_number: receipt,
+        result_code: Number(ResultCode),
         result_desc: ResultDesc,
       })
-      .eq('checkout_request_id', CheckoutRequestID)
-      .select();
+      .eq('id', tx.id);
+    if (updateError) console.error('Transaction update error:', updateError);
 
-    if (error) {
-      console.error('Supabase update error:', error);
-    } else {
-      console.log('M-Pesa transaction updated:', data);
+    if (tx.order_id) {
+      if (succeeded) {
+        const { data, error } = await db.rpc('confirm_order_payment', {
+          p_order_ref: tx.order_id,
+          p_receipt: receipt,
+          p_amount: paidAmount,
+        });
+        if (error) console.error('confirm_order_payment failed:', error);
+        else console.log('confirm_order_payment:', tx.order_id, data);
+      } else {
+        const { error } = await db.rpc('fail_order_payment', {
+          p_order_ref: tx.order_id,
+          p_cancelled: cancelled,
+        });
+        if (error) console.error('fail_order_payment failed:', error);
+      }
     }
-
-    // M-Pesa expects ResponseCode: 0 for success
-    return new Response(JSON.stringify({ ResponseCode: '0', ResponseDescription: 'Accepted' }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-
+    return ack();
   } catch (error) {
-    console.error('Edge Function Error:', error);
-    return new Response(JSON.stringify({ ResponseCode: '0', ResponseDescription: 'Internal Server Error Handled' }), {
-      status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    console.error('Callback error:', error);
+    return ack();
   }
 });

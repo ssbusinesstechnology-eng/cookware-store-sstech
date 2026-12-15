@@ -3,7 +3,7 @@ import { supabase } from '../../utils/supabaseClient';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
-import { ADMIN_EMAIL } from '../../utils/constants';
+import { checkIsStaff } from '../../utils/staff';
 import './AdminPanel.css';
 
 const CATEGORIES = [
@@ -45,17 +45,7 @@ export function AdminPanel() {
           return;
         }
 
-        const userEmail = session.user.email;
-        if (userEmail === ADMIN_EMAIL) return;
-
-        // Check if employee
-        const { data: employee } = await supabase
-          .from('employees')
-          .select('email')
-          .eq('email', userEmail)
-          .single();
-
-        if (!employee) {
+        if (!(await checkIsStaff())) {
           navigate('/login');
         }
       }
@@ -87,7 +77,7 @@ export function AdminPanel() {
   const loadAllOrders = async () => {
     const { data, error } = await supabase
       .from('orders')
-      .select('*, buyers(name, email), order_items(*, products(*))')
+      .select('*, buyers(name, email), order_items(*)')
       .order('created_at', { ascending: false });
     if (!error) setAllOrders(data || []);
   };
@@ -97,8 +87,22 @@ export function AdminPanel() {
       .from('orders')
       .update({ status })
       .eq('id', orderId);
-    if (!error) {
+    if (error) {
+      setMessage({ type: 'error', text: `Could not update the order: ${error.message}` });
+    } else {
       setMessage({ type: 'success', text: `Order status updated to ${status}` });
+      loadAllOrders();
+    }
+  };
+
+  const resolveReview = async (orderId) => {
+    const { error } = await supabase
+      .from('orders')
+      .update({ needs_review: false })
+      .eq('id', orderId);
+    if (error) {
+      setMessage({ type: 'error', text: `Could not update the order: ${error.message}` });
+    } else {
       loadAllOrders();
     }
   };
@@ -118,11 +122,16 @@ export function AdminPanel() {
         };
       });
 
+      let added = 0;
       for (const p of productsToAdd) {
-        await addProduct(p);
+        if (await addProduct(p)) added += 1;
       }
-      setMessage({ type: 'success', text: `Successfully added ${productsToAdd.length} products` });
-      setBulkText('');
+      if (added === productsToAdd.length) {
+        setMessage({ type: 'success', text: `Successfully added ${added} products` });
+        setBulkText('');
+      } else {
+        setMessage({ type: 'error', text: `Only ${added} of ${productsToAdd.length} products were added. Check the console for details.` });
+      }
     } catch {
       setMessage({ type: 'error', text: 'Error in bulk addition format. Use: Name, Price, Category, Stock' });
     }
@@ -621,6 +630,7 @@ export function AdminPanel() {
                       onChange={(e) => updateOrderStatus(order.id, e.target.value)}
                       className={`status-select ${order.status}`}
                     >
+                      <option value="pending">Pending</option>
                       <option value="processing">Processing</option>
                       <option value="shipped">Shipped</option>
                       <option value="delivered">Delivered</option>
@@ -630,15 +640,27 @@ export function AdminPanel() {
                 </div>
 
                 <div className="order-customer">
-                  <p><strong>Customer:</strong> {order.buyers?.name} ({order.buyers?.email})</p>
+                  <p><strong>Order ref:</strong> {order.order_ref}</p>
+                  <p><strong>Customer:</strong> {order.customer_name} ({order.customer_email || order.buyers?.email})</p>
+                  <p><strong>Phone:</strong> {order.customer_phone}</p>
+                  <p><strong>Deliver to:</strong> {order.delivery_address}</p>
+                  <p><strong>Payment:</strong> {order.payment_status}</p>
                 </div>
+
+                {order.needs_review && (
+                  <div className="order-review-flag" style={{ background: '#fff3cd', border: '1px solid #ffc107', borderRadius: '6px', padding: '0.6rem 0.8rem', margin: '0.5rem 0' }}>
+                    <strong>⚠ Needs your attention</strong>
+                    <p style={{ whiteSpace: 'pre-line', margin: '0.3rem 0' }}>{order.review_note}</p>
+                    <button type="button" onClick={() => resolveReview(order.id)}>Mark as handled</button>
+                  </div>
+                )}
 
                 <div className="order-items-summary">
                   <h4>Items ({order.order_items.length})</h4>
                   <ul>
                     {order.order_items.map(item => (
                       <li key={item.id}>
-                        {item.products?.name} x {item.quantity}
+                        {item.product_name} x {item.quantity}
                       </li>
                     ))}
                   </ul>

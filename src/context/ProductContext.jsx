@@ -21,20 +21,8 @@ export function ProductProvider({ children }) {
       } else {
         setProducts(data || []);
       }
-    } catch {
-      // Fallback to mock data if Supabase fails
-      console.log('Using mock data');
-      setProducts([
-        {
-          id: '1',
-          name: 'Mock Product',
-          price: 29.99,
-          category_slug: 'cookware',
-          image_url: '/placeholders/image-placeholder.svg',
-          description: 'Mock data',
-          in_stock: true
-        }
-      ]);
+    } catch (err) {
+      console.error('Error loading products:', err);
     } finally {
       setLoading(false);
     }
@@ -84,29 +72,18 @@ export function ProductProvider({ children }) {
       
       if (error) {
         console.error('Supabase error adding product:', error.message, error.details);
-        // Fall back to mock data if Supabase fails
-        const mockProduct = { ...newProduct, id: Date.now().toString() };
-        setProducts(prev => [...prev, mockProduct]);
-        console.log('✅ Product added to local state (Supabase unavailable)');
-        return true;
+        return false;
       }
       
       if (data && data.length > 0) {
         setProducts(prev => [...prev, ...data]);
         console.log('✅ Product added to Supabase:', data[0]);
         return true;
-      } else {
-        // If no data returned but no error, still add to state
-        const mockProduct = { ...newProduct, id: Date.now().toString() };
-        setProducts(prev => [...prev, mockProduct]);
-        return true;
       }
+      return false;
     } catch (err) {
       console.error('Exception adding product:', err.message);
-      // Fall back to mock data on exception
-      const mockProduct = { ...newProduct, id: Date.now().toString() };
-      setProducts(prev => [...prev, mockProduct]);
-      return true;
+      return false;
     }
   };
 
@@ -124,10 +101,9 @@ export function ProductProvider({ children }) {
       
       setProducts(prev => prev.filter(p => p.id !== productId));
       return true;
-    } catch {
-      console.log('Removing from mock data');
-      setProducts(prev => prev.filter(p => p.id !== productId));
-      return true;
+    } catch (err) {
+      console.error('Exception deleting product:', err);
+      return false;
     }
   };
 

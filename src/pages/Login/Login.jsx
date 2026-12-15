@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../../utils/supabaseClient';
 import { User, Briefcase, ShoppingCart, Package } from 'lucide-react';
-import { ADMIN_EMAIL } from '../../utils/constants';
+import { checkIsStaff } from '../../utils/staff';
 import './Login.css';
 
 export function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const afterLogin = location.state?.from || '/';
   const [userRole, setUserRole] = useState('buyer'); // buyer or employee
   const [formData, setFormData] = useState({
     email: '',
@@ -27,25 +29,6 @@ export function Login() {
     e.preventDefault();
     setLoading(true);
 
-    // Check if trying to log in as employee without being admin
-    if (userRole === 'employee' && formData.email !== ADMIN_EMAIL) {
-      // Check if employee exists in database
-      const { data: employee, error: empError } = await supabase
-        .from('employees')
-        .select('email')
-        .eq('email', formData.email)
-        .single();
-      
-      if (!employee || empError) {
-        setMessage({ 
-          type: 'error', 
-          text: '❌ Access Denied: Your account is not registered as an employee.' 
-        });
-        setLoading(false);
-        return;
-      }
-    }
-
     const { data, error } = await supabase.auth.signInWithPassword({
       email: formData.email,
       password: formData.password,
@@ -54,6 +37,17 @@ export function Login() {
     if (error) {
       setMessage({ type: 'error', text: '❌ ' + error.message });
     } else if (data.user) {
+      // Staff status is checked after signing in; the database decides who is staff.
+      if (userRole === 'employee' && !(await checkIsStaff())) {
+        await supabase.auth.signOut();
+        setMessage({
+          type: 'error',
+          text: '❌ Access Denied: Your account is not registered as an employee.'
+        });
+        setLoading(false);
+        return;
+      }
+
       localStorage.setItem('userRole', userRole);
       localStorage.setItem('userId', data.user.id);
 
@@ -88,7 +82,7 @@ export function Login() {
           return;
         }
         setMessage({ type: 'success', text: '✅ Login successful! Your profile has been created.' });
-        setTimeout(() => navigate('/'), 1000);
+        setTimeout(() => navigate(afterLogin), 1000);
       }
     }
 

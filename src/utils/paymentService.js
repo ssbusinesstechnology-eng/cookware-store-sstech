@@ -1,272 +1,114 @@
 /**
- * Payment Service Module
- * Handles M-Pesa and Card Payment integrations
- * 
- * Supports:
- * - M-Pesa STK Push
- * - Card Payments (Stripe/Pesapal)
- * - Payment verification
+ * Payment helpers for the shop.
+ *
+ * Orders are created on the server (place_order in the database) and paid
+ * with M-Pesa STK Push. The browser never sends an amount: the payment
+ * function reads the total from the order itself.
  */
+import { supabase } from './supabaseClient';
 
-// Public Supabase settings used to call the payment Edge Functions.
-// M-Pesa secrets (consumer key, secret, passkey) are stored only as Supabase
-// secrets and are never placed in browser code.
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-/**
- * M-Pesa Payment Service
- */
-export const MpesaService = {
-  /**
-   * Generate M-Pesa STK Push
-   * @param {string} phoneNumber - Customer's M-Pesa registered phone number
-   * @param {number} amount - Amount in KES
-   * @param {string} orderRef - Order reference/ID
-   * @param {string} userId - ID of the logged in user (optional)
-   */
-  initiateStkPush: async (phoneNumber, amount, orderRef, userId = null) => {
-    try {
-      const formattedPhone = formatPhoneNumber(phoneNumber);
-      
-      // Call the deployed Supabase Edge Function
-      const supabaseUrl = SUPABASE_URL;
-      const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-SDK-push`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'apikey': SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({
-          phoneNumber: formattedPhone,
-          amount: Math.round(amount),
-          orderId: orderRef, // Use orderId to match Edge Function payload
-          userId: userId,
-        }),
-      });
-
-      let data;
-      const contentType = response.headers.get('content-type');
-      const text = await response.text();
-      
-      if (contentType && contentType.includes('application/json')) {
-        try {
-          data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty JSON response' };
-        } catch {
-          data = { error: 'Invalid JSON response', details: text };
-        }
-      } else {
-        data = { error: text || `HTTP error! status: ${response.status}` };
-      }
-
-      if (!response.ok) {
-        console.error('M-Pesa Edge Function Error:', data);
-        throw new Error(data.error || data.details || `HTTP error! status: ${response.status}`);
-      }
-
-      if (data.success) {
-        return {
-          success: true,
-          message: `STK Push sent to ${phoneNumber}. Check your phone and enter your M-Pesa PIN.`,
-          checkoutRequestId: data.checkoutRequestId,
-        };
-      } else {
-        return {
-          success: false,
-          message: data.message || 'Failed to initiate M-Pesa payment',
-        };
-      }
-    } catch (error) {
-      console.error('M-Pesa STK Push initiation error:', error);
-      return {
-        success: false,
-        message: 'Payment service unavailable. Please try again later.',
-        error: error.message,
-      };
-    }
-  },
-
-  /**
-   * Check M-Pesa payment status
-   * @param {string} checkoutRequestId - Checkout request ID from STK Push
-   */
-  checkPaymentStatus: async (checkoutRequestId) => {
-    try {
-      const supabaseUrl = SUPABASE_URL;
-      const response = await fetch(`${supabaseUrl}/functions/v1/mpesa-check-status`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-          'apikey': SUPABASE_ANON_KEY,
-        },
-        body: JSON.stringify({
-          checkoutRequestId: checkoutRequestId,
-        }),
-      });
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP error! status: ${response.status}`);
-      }
-
-      const text = await response.text();
-      try {
-        return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
-      } catch {
-        return { success: false, message: 'Invalid JSON response from server', details: text };
-      }
-    } catch (error) {
-      console.error('Error checking payment status:', error);
-      return { success: false, message: error.message };
-    }
-  },
-};
-
-/**
- * Card Payment Service (Pesapal)
- */
-export const PesapalService = {
-  /**
-   * Initialize Pesapal payment
-   * @param {number} amount - Amount in KES
-   * @param {string} orderRef - Order reference
-   * @param {object} customerInfo - {email, phone, firstName, lastName}
-   */
-  initiatePayment: async (amount, orderRef, customerInfo) => {
-    try {
-      const response = await fetch('/api/pesapal/initiate', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          amount: amount,
-          currency: 'KES',
-          orderRef: orderRef,
-          description: `Cookware Store Order ${orderRef}`,
-          customerEmail: customerInfo.email,
-          customerPhone: customerInfo.phone,
-          customerFirstName: customerInfo.firstName,
-          customerLastName: customerInfo.lastName,
-          callbackUrl: `${window.location.origin}/payment-callback`,
-        }),
-      });
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP error! status: ${response.status}`);
-      }
-
-      const text = await response.text();
-      let data;
-      try {
-        data = (text && text.trim()) ? JSON.parse(text) : { error: 'Empty response from server' };
-      } catch {
-        data = { error: 'Invalid JSON response from server', details: text };
-      }
-
-      if (data.success && data.redirectUrl) {
-        // Redirect to Pesapal payment page
-        window.location.href = data.redirectUrl;
-      } else {
-        return {
-          success: false,
-          message: data.message || 'Failed to initialize Pesapal payment',
-        };
-      }
-    } catch (error) {
-      console.error('Pesapal error:', error);
-      return {
-        success: false,
-        message: `Error initiating payment: ${error.message}`,
-      };
-    }
-  },
-
-  /**
-   * Check payment status
-   * @param {string} transactionTrackingId - Pesapal transaction tracking ID
-   */
-  checkPaymentStatus: async (transactionTrackingId) => {
-    try {
-      const response = await fetch('/api/pesapal/check-status', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          transactionTrackingId: transactionTrackingId,
-        }),
-      });
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP error! status: ${response.status}`);
-      }
-
-      const text = await response.text();
-      try {
-        return (text && text.trim()) ? JSON.parse(text) : { success: false, message: 'Empty response from server' };
-      } catch {
-        return { success: false, message: 'Invalid JSON response from server', details: text };
-      }
-    } catch (error) {
-      console.error('Error checking payment status:', error);
-      return { success: false, message: error.message };
-    }
-  },
-};
-
-/**
- * Format phone number for M-Pesa
- * Converts 0712345678 to 254712345678
- */
-function formatPhoneNumber(phone) {
-  // Remove any spaces or dashes
-  let cleaned = phone.replace(/[\s-]/g, '');
-  
-  // If starts with 0, replace with 254
-  if (cleaned.startsWith('0')) {
-    cleaned = '254' + cleaned.substring(1);
+async function callFunction(name, body) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    return { ok: false, status: 401, data: { error: 'Please sign in to continue' } };
   }
-  
-  // If doesn't start with 254, add it
-  if (!cleaned.startsWith('254')) {
-    cleaned = '254' + cleaned;
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      // The signed-in customer's token tells the function who is paying.
+      Authorization: `Bearer ${session.access_token}`,
+      apikey: SUPABASE_KEY,
+    },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data;
+  try {
+    data = text && text.trim() ? JSON.parse(text) : {};
+  } catch {
+    data = { error: text || `HTTP ${response.status}` };
   }
-  
-  return cleaned;
+  return { ok: response.ok, status: response.status, data };
 }
 
-/**
- * Validate phone number format
- */
-export const validatePhoneNumber = (phone) => {
-  const pattern = /^(\+?254|0)[17]\d{8}$/;
-  return pattern.test(phone);
+export const MpesaService = {
+  /**
+   * Ask M-Pesa to send a payment prompt to the customer's phone.
+   * @param {string} phoneNumber - the M-Pesa number, e.g. 0712345678
+   * @param {string} orderRef - reference returned by placeOrder()
+   */
+  initiateStkPush: async (phoneNumber, orderRef) => {
+    try {
+      const { ok, data } = await callFunction('mpesa-SDK-push', { phoneNumber, orderRef });
+      if (ok && data.success) {
+        return {
+          success: true,
+          message: `Payment request sent to ${phoneNumber}. Check your phone and enter your M-Pesa PIN.`,
+          checkoutRequestId: data.checkoutRequestId,
+        };
+      }
+      return { success: false, message: data.error || 'Failed to start M-Pesa payment' };
+    } catch (error) {
+      console.error('M-Pesa STK Push error:', error);
+      return { success: false, message: 'Payment service unavailable. Please try again later.' };
+    }
+  },
+
+  /** Read the state of one of the customer's own payments. */
+  checkPaymentStatus: async (checkoutRequestId) => {
+    try {
+      const { ok, data } = await callFunction('mpesa-check-status', { checkoutRequestId });
+      return ok ? data : { success: false, message: data.error };
+    } catch (error) {
+      console.error('Error checking payment status:', error);
+      return { success: false, message: error.message };
+    }
+  },
 };
 
 /**
- * Validate amount
+ * Create the order on the server. Prices come from the database.
+ * Returns { orderId, orderRef, total } or throws an Error with a readable message.
  */
-export const validateAmount = (amount) => {
-  const num = parseFloat(amount);
-  return num > 0 && num <= 999999;
-};
+export async function placeOrder(cart, { name, phone, address }) {
+  const items = cart.map(item => ({ product_id: item.id, quantity: item.quantity }));
+  const { data, error } = await supabase.rpc('place_order', {
+    p_items: items,
+    p_name: name,
+    p_phone: phone,
+    p_address: address,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error('Could not create your order');
+  return { orderId: row.order_id, orderRef: row.order_ref, total: Number(row.total_amount) };
+}
 
-/**
- * Format currency for display
- */
-export const formatCurrency = (amount) => {
-  return `Ksh ${Math.round(amount).toLocaleString()}`;
-};
+/** Read an order's payment state (customers can read only their own orders). */
+export async function getOrderPaymentStatus(orderRef) {
+  const { data, error } = await supabase
+    .from('orders')
+    .select('payment_status')
+    .eq('order_ref', orderRef)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data?.payment_status ?? null;
+}
+
+/** Validate a Kenyan mobile number such as 0712345678 or +254712345678. */
+export const validatePhoneNumber = (phone) => /^(\+?254|0)[17]\d{8}$/.test(String(phone).replace(/[\s-]/g, ''));
+
+/** Format currency for display */
+export const formatCurrency = (amount) => `Ksh ${Math.round(amount).toLocaleString()}`;
 
 export default {
   MpesaService,
-  PesapalService,
+  placeOrder,
+  getOrderPaymentStatus,
   validatePhoneNumber,
-  validateAmount,
   formatCurrency,
 };

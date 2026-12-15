@@ -1,42 +1,99 @@
 import { useCart } from '../../context/CartContext';
-import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import { CreditCard, Smartphone, Loader } from 'lucide-react';
-import { MpesaService, PesapalService, validatePhoneNumber, validateAmount, formatCurrency } from '../../utils/paymentService';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { Smartphone, Loader } from 'lucide-react';
+import {
+  MpesaService,
+  placeOrder,
+  getOrderPaymentStatus,
+  validatePhoneNumber,
+  formatCurrency,
+} from '../../utils/paymentService';
 import { supabase } from '../../utils/supabaseClient';
 import './Checkout.css';
 
-export function Checkout() {
-  const { cart, getTotalPrice, clearCart } = useCart();
-  const [step, setStep] = useState(1); // 1: delivery, 2: payment, 3: confirm
-  const [paymentMethod, setPaymentMethod] = useState('mpesa'); // 'mpesa' or 'card'
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [message, setMessage] = useState({ type: '', text: '' });
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    address: '',
-    mpesaNumber: ''
-  });
-  const [orderRef, setOrderRef] = useState(null);
+const POLL_EVERY_MS = 3000;
+const GIVE_UP_AFTER_MS = 120000;
 
-  const totalPrice = getTotalPrice();
+export function Checkout() {
+  const navigate = useNavigate();
+  const { cart, getTotalPrice, clearCart } = useCart();
+  const [user, setUser] = useState(null);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [step, setStep] = useState(1); // 1: delivery, 2: payment, 3: confirmed
+  const [isProcessing, setIsProcessing] = useState(false);
+  // 'idle' | 'waiting' (prompt sent, waiting for M-Pesa) | 'timeout' (no answer yet)
+  const [phase, setPhase] = useState('idle');
+  const [message, setMessage] = useState({ type: '', text: '' });
+  const [formData, setFormData] = useState({ name: '', phone: '', address: '', mpesaNumber: '' });
+  const [order, setOrder] = useState(null); // { orderRef, total } once created on the server
+  const [paidSummary, setPaidSummary] = useState(null);
+  const pollStartedAt = useRef(0);
+
+  // Customers must be signed in to order.
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active) return;
+      if (!session) {
+        navigate('/login', { state: { from: '/checkout' } });
+        return;
+      }
+      setUser(session.user);
+      setFormData(prev => ({ ...prev, name: prev.name || session.user.user_metadata?.full_name || '' }));
+      setCheckingSession(false);
+    });
+    return () => { active = false; };
+  }, [navigate]);
+
+  const cartTotal = getTotalPrice();
+  const totalPrice = order ? order.total : cartTotal;
+
+  // After the prompt is sent, watch the order until M-Pesa answers.
+  useEffect(() => {
+    if (phase !== 'waiting' || !order) return undefined;
+    pollStartedAt.current = Date.now();
+    const timer = setInterval(async () => {
+      try {
+        const status = await getOrderPaymentStatus(order.orderRef);
+        if (status === 'paid') {
+          clearInterval(timer);
+          setPaidSummary({ ...order, address: formData.address, phone: formData.phone, name: formData.name });
+          clearCart();
+          setPhase('idle');
+          setMessage({ type: '', text: '' });
+          setStep(3);
+        } else if (status === 'failed' || status === 'cancelled') {
+          clearInterval(timer);
+          setPhase('idle');
+          setMessage({
+            type: 'error',
+            text: status === 'cancelled'
+              ? 'The payment was cancelled on your phone. You can try again.'
+              : 'The payment did not go through. You can try again.',
+          });
+        } else if (Date.now() - pollStartedAt.current > GIVE_UP_AFTER_MS) {
+          clearInterval(timer);
+          setPhase('timeout');
+        }
+      } catch (error) {
+        console.error('Could not read order status:', error);
+      }
+    }, POLL_EVERY_MS);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, order]);
 
   const validateDeliveryForm = () => {
     if (!formData.name.trim()) {
       setMessage({ type: 'error', text: 'Please enter your name' });
       return false;
     }
-    if (!formData.email.trim()) {
-      setMessage({ type: 'error', text: 'Please enter your email' });
-      return false;
-    }
     if (!validatePhoneNumber(formData.phone)) {
       setMessage({ type: 'error', text: 'Please enter a valid phone number (e.g., 0712345678)' });
       return false;
     }
-    if (!formData.address.trim()) {
+    if (formData.address.trim().length < 5) {
       setMessage({ type: 'error', text: 'Please enter your delivery address' });
       return false;
     }
@@ -46,6 +103,7 @@ export function Checkout() {
   const handleContinueToPayment = () => {
     if (validateDeliveryForm()) {
       setMessage({ type: '', text: '' });
+      setFormData(prev => ({ ...prev, mpesaNumber: prev.mpesaNumber || prev.phone }));
       setStep(2);
     }
   };
@@ -56,75 +114,64 @@ export function Checkout() {
       return;
     }
 
-    if (!validateAmount(totalPrice)) {
-      setMessage({ type: 'error', text: 'Invalid payment amount' });
-      return;
-    }
-
     setIsProcessing(true);
     setMessage({ type: '', text: '' });
 
     try {
-      const ref = `ORD-${Date.now()}`;
-      setOrderRef(ref);
+      // 1. Create the order on the server (once). Prices come from the database.
+      let current = order;
+      if (!current) {
+        const created = await placeOrder(cart, {
+          name: formData.name,
+          phone: formData.phone,
+          address: formData.address,
+        });
+        current = { orderRef: created.orderRef, total: created.total };
+        setOrder(current);
+        if (Math.round(created.total) !== Math.round(cartTotal)) {
+          setMessage({
+            type: 'info',
+            text: `Some prices have changed. Your total is now ${formatCurrency(created.total)}. Press Pay to continue.`,
+          });
+          return;
+        }
+      }
 
-      // Get current user ID if logged in
-      const { data: { session } } = await supabase.auth.getSession();
-      const userId = session?.user?.id || null;
-
-      const result = await MpesaService.initiateStkPush(
-        formData.mpesaNumber,
-        totalPrice,
-        ref,
-        userId
-      );
-
+      // 2. Send the M-Pesa prompt.
+      const result = await MpesaService.initiateStkPush(formData.mpesaNumber, current.orderRef);
       if (result.success) {
         setMessage({ type: 'success', text: result.message });
-        
-        // Wait 3 seconds before moving to confirmation
-        setTimeout(() => {
-          setStep(3);
-          clearCart();
-        }, 3000);
+        setPhase('waiting');
       } else {
         setMessage({ type: 'error', text: result.message });
       }
     } catch (error) {
-      setMessage({ type: 'error', text: `Error: ${error.message}` });
+      setMessage({ type: 'error', text: error.message });
     } finally {
       setIsProcessing(false);
     }
   };
 
-  const handleCardPayment = async () => {
-    setIsProcessing(true);
-    setMessage({ type: '', text: '' });
-
+  const handleCheckAgain = async () => {
     try {
-      const ref = `ORD-${Date.now()}`;
-      setOrderRef(ref);
-
-      const result = await PesapalService.initiatePayment(
-        totalPrice,
-        ref,
-        {
-          email: formData.email,
-          phone: formData.phone,
-          firstName: formData.name.split(' ')[0],
-          lastName: formData.name.split(' ').slice(1).join(' ') || formData.name,
-        }
-      );
-
-      if (!result || !result.success) {
-        setMessage({ type: 'error', text: result?.message || 'Failed to initialize payment' });
+      const status = await getOrderPaymentStatus(order.orderRef);
+      if (status === 'paid') {
+        setPaidSummary({ ...order, address: formData.address, phone: formData.phone, name: formData.name });
+        clearCart();
+        setPhase('idle');
+        setMessage({ type: '', text: '' });
+        setStep(3);
+      } else {
+        setMessage({ type: 'info', text: 'Still waiting for M-Pesa to confirm. Please check again in a minute.' });
       }
-      // Redirect happens automatically in PesapalService
     } catch (error) {
-      setMessage({ type: 'error', text: `Error: ${error.message}` });
-      setIsProcessing(false);
+      setMessage({ type: 'error', text: error.message });
     }
   };
+
+  if (checkingSession) {
+    return <div className="checkout-container"><p>Loading…</p></div>;
+  }
 
   if (cart.length === 0 && step !== 3) {
     return (
@@ -137,6 +184,8 @@ export function Checkout() {
       </div>
     );
   }
+
+  const waiting = phase === 'waiting';
 
   return (
     <div className="checkout-container">
@@ -159,58 +208,46 @@ export function Checkout() {
         {step === 1 && (
           <div className="checkout-form">
             <h2>Delivery Details</h2>
-            
+            {message.text && <div className={`message message-${message.type}`}>{message.text}</div>}
+
             <div className="form-group">
               <label>Full Name *</label>
-              <input 
+              <input
                 type="text"
-                placeholder="John Doe" 
-                value={formData.name} 
-                onChange={e => setFormData({...formData, name: e.target.value})}
-                disabled={isProcessing}
+                placeholder="John Doe"
+                value={formData.name}
+                onChange={e => setFormData({ ...formData, name: e.target.value })}
               />
             </div>
 
             <div className="form-group">
-              <label>Email *</label>
-              <input 
-                type="email"
-                placeholder="john@example.com" 
-                value={formData.email} 
-                onChange={e => setFormData({...formData, email: e.target.value})}
-                disabled={isProcessing}
-              />
+              <label>Email</label>
+              <input type="email" value={user?.email || ''} readOnly disabled />
             </div>
 
             <div className="form-group">
               <label>Phone Number *</label>
-              <input 
+              <input
                 type="tel"
-                placeholder="0712345678" 
-                value={formData.phone} 
-                onChange={e => setFormData({...formData, phone: e.target.value})}
-                disabled={isProcessing}
+                placeholder="0712345678"
+                value={formData.phone}
+                onChange={e => setFormData({ ...formData, phone: e.target.value })}
               />
             </div>
 
             <div className="form-group">
               <label>Delivery Address *</label>
-              <textarea 
-                placeholder="Your complete delivery address" 
-                value={formData.address} 
-                onChange={e => setFormData({...formData, address: e.target.value})}
+              <textarea
+                placeholder="Your complete delivery address"
+                value={formData.address}
+                onChange={e => setFormData({ ...formData, address: e.target.value })}
                 rows="4"
-                disabled={isProcessing}
               />
             </div>
 
             <div className="form-actions">
               <Link to="/cart" className="btn-secondary">Back to Cart</Link>
-              <button 
-                className="btn-primary" 
-                onClick={handleContinueToPayment}
-                disabled={isProcessing}
-              >
+              <button className="btn-primary" onClick={handleContinueToPayment}>
                 Continue to Payment
               </button>
             </div>
@@ -219,79 +256,75 @@ export function Checkout() {
 
         {step === 2 && (
           <div className="payment-section">
-            <h2>Choose Payment Method</h2>
+            <h2>Pay with M-Pesa</h2>
             <p className="total-amount">Total: {formatCurrency(totalPrice)}</p>
+            <p><small>Delivery is free.</small></p>
 
             <div className="payment-methods">
-              <div className={`payment-method ${paymentMethod === 'mpesa' ? 'selected' : ''}`} onClick={() => setPaymentMethod('mpesa')}>
+              <div className="payment-method selected">
                 <div className="method-icon">
                   <Smartphone size={32} color="#07a41e" />
                 </div>
                 <div className="method-info">
                   <h3>M-Pesa</h3>
-                  <p>STK Push to your phone</p>
-                </div>
-              </div>
-
-              <div className={`payment-method ${paymentMethod === 'card' ? 'selected' : ''}`} onClick={() => setPaymentMethod('card')}>
-                <div className="method-icon">
-                  <CreditCard size={32} color="#15803d" />
-                </div>
-                <div className="method-info">
-                  <h3>Card Payment</h3>
-                  <p>Visa, Mastercard, AmEx</p>
+                  <p>Payment prompt sent to your phone</p>
                 </div>
               </div>
             </div>
 
-            {paymentMethod === 'mpesa' && (
-              <div className="mpesa-payment">
-                <h3>M-Pesa Payment</h3>
-                <div className="form-group">
-                  <label>M-Pesa Phone Number *</label>
-                  <input 
-                    type="tel"
-                    placeholder="0712345678" 
-                    value={formData.mpesaNumber} 
-                    onChange={e => setFormData({...formData, mpesaNumber: e.target.value})}
-                    disabled={isProcessing}
-                  />
-                  <small>We'll send you an STK Push. Enter your M-Pesa PIN to complete payment.</small>
+            <div className="mpesa-payment">
+              <div className="form-group">
+                <label>M-Pesa Phone Number *</label>
+                <input
+                  type="tel"
+                  placeholder="0712345678"
+                  value={formData.mpesaNumber}
+                  onChange={e => setFormData({ ...formData, mpesaNumber: e.target.value })}
+                  disabled={isProcessing || waiting}
+                />
+                <small>Enter your M-Pesa PIN on your phone when the prompt appears.</small>
+              </div>
+            </div>
+
+            {message.text && (
+              <div className={`message message-${message.type}`}>{message.text}</div>
+            )}
+
+            {waiting && (
+              <div className="message message-info">
+                <Loader size={16} style={{ display: 'inline', marginRight: '8px' }} />
+                Waiting for M-Pesa to confirm your payment. Please don't close this page.
+              </div>
+            )}
+
+            {phase === 'timeout' && (
+              <div className="message message-info">
+                We haven't received M-Pesa's confirmation yet. If money left your account, please
+                don't pay again: your order will update shortly and appear in your profile.
+                <div style={{ marginTop: '8px' }}>
+                  <button className="btn-secondary" onClick={handleCheckAgain}>Check again</button>
                 </div>
               </div>
             )}
 
-            {paymentMethod === 'card' && (
-              <div className="card-payment">
-                <h3>Card Payment</h3>
-                <p>You'll be redirected to a secure Pesapal payment page to enter your card details.</p>
-              </div>
-            )}
-
-            {message.text && (
-              <div className={`message message-${message.type}`}>
-                {message.text}
-              </div>
-            )}
-
             <div className="payment-actions">
-              <button 
-                className="btn-secondary" 
-                onClick={() => setStep(1)}
-                disabled={isProcessing}
-              >
-                Back
-              </button>
-              <button 
-                className="btn-primary" 
-                onClick={paymentMethod === 'mpesa' ? handleMpesaPayment : handleCardPayment}
-                disabled={isProcessing}
+              {!order && (
+                <button className="btn-secondary" onClick={() => setStep(1)} disabled={isProcessing}>
+                  Back
+                </button>
+              )}
+              <button
+                className="btn-primary"
+                onClick={handleMpesaPayment}
+                disabled={isProcessing || waiting}
               >
                 {isProcessing ? (
                   <>
                     <Loader size={16} style={{ display: 'inline', marginRight: '8px' }} />
                     Processing...
                   </>
+                ) : phase === 'timeout' || (order && message.type === 'error') ? (
+                  'Send payment request again'
                 ) : (
                   `Pay ${formatCurrency(totalPrice)}`
                 )}
@@ -300,38 +333,37 @@ export function Checkout() {
           </div>
         )}
 
-        {step === 3 && (
+        {step === 3 && paidSummary && (
           <div className="order-confirmation">
             <div className="success-icon">✓</div>
-            <h2>Order Confirmed! 🎉</h2>
-            <p className="customer-name">Thank you, {formData.name.split(' ')[0]}!</p>
+            <h2>Payment received. Thank you!</h2>
+            <p className="customer-name">Thank you, {paidSummary.name.split(' ')[0]}!</p>
             <p>Your order has been placed successfully.</p>
-            
+
             <div className="order-details">
               <div className="detail-row">
                 <span>Order Reference:</span>
-                <strong>{orderRef}</strong>
+                <strong>{paidSummary.orderRef}</strong>
               </div>
               <div className="detail-row">
-                <span>Total Amount:</span>
-                <strong>{formatCurrency(totalPrice)}</strong>
+                <span>Total Paid:</span>
+                <strong>{formatCurrency(paidSummary.total)}</strong>
               </div>
               <div className="detail-row">
                 <span>Delivery Address:</span>
-                <strong>{formData.address}</strong>
+                <strong>{paidSummary.address}</strong>
               </div>
               <div className="detail-row">
                 <span>Contact:</span>
-                <strong>{formData.phone}</strong>
+                <strong>{paidSummary.phone}</strong>
               </div>
             </div>
 
             <div className="next-steps">
               <h3>What's Next?</h3>
               <ul>
-                <li>✓ We've sent a confirmation email to {formData.email}</li>
-                <li>✓ You'll receive a WhatsApp message with tracking details</li>
-                <li>✓ Expected delivery: 2-3 business days</li>
+                <li>✓ We'll contact you on {paidSummary.phone} to arrange delivery</li>
+                <li>✓ You can follow this order under Profile → Order History</li>
               </ul>
             </div>
 
@@ -340,21 +372,23 @@ export function Checkout() {
         )}
       </div>
 
-      <aside className="order-summary">
-        <h3>Order Summary</h3>
-        <div className="summary-items">
-          {cart.map(item => (
-            <div key={item.id} className="summary-item">
-              <span>{item.name} × {item.quantity}</span>
-              <span>{formatCurrency(item.price * item.quantity)}</span>
-            </div>
-          ))}
-        </div>
-        <div className="summary-total">
-          <span>Total:</span>
-          <strong>{formatCurrency(totalPrice)}</strong>
-        </div>
-      </aside>
+      {step !== 3 && (
+        <aside className="order-summary">
+          <h3>Order Summary</h3>
+          <div className="summary-items">
+            {cart.map(item => (
+              <div key={item.id} className="summary-item">
+                <span>{item.name} × {item.quantity}</span>
+                <span>{formatCurrency(item.price * item.quantity)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="summary-total">
+            <span>Total:</span>
+            <strong>{formatCurrency(totalPrice)}</strong>
+          </div>
+        </aside>
+      )}
     </div>
   );
 }

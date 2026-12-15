@@ -50,7 +50,7 @@ export function Profile() {
   const fetchOrders = async (userId) => {
     const { data, error } = await supabase
       .from('orders')
-      .select('*, order_items(*, products(*))')
+      .select('*, order_items(*)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false });
     if (!error) setOrders(data || []);
@@ -171,14 +171,16 @@ export function Profile() {
                           <span className="order-id">Order #{order.id.slice(0, 8)}</span>
                           <span className="order-date">{new Date(order.created_at).toLocaleDateString()}</span>
                         </div>
-                        <span className={`order-status ${order.status}`}>{order.status}</span>
+                        <span className={`order-status ${order.status}`}>
+                          {order.payment_status === 'paid' ? order.status : `${order.status} · payment ${order.payment_status}`}
+                        </span>
                       </div>
                       <div className="order-items">
                         {order.order_items.map(item => (
                           <div key={item.id} className="order-item">
-                            <img src={item.products.image_url} alt={item.products.name} />
+                            <img src={item.product_image_url || '/placeholders/image-placeholder.svg'} alt={item.product_name} />
                             <div className="item-info">
-                              <h4>{item.products.name}</h4>
+                              <h4>{item.product_name}</h4>
                               <p>Qty: {item.quantity}</p>
                             </div>
                             <span className="item-price">{formatPrice(item.price * item.quantity)}</span>
