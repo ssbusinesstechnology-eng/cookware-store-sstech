@@ -1,152 +1,119 @@
 import { useProducts } from '../../context/ProductContext';
-import { useLoyalty } from '../../context/LoyaltyContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
 import { ProductCardSkeleton } from '../../components/ProductCard/ProductCardSkeleton';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Shield, Truck, RefreshCw, Star, ArrowRight, Award, Gift } from 'lucide-react';
+import { Smartphone, Truck, RefreshCw, ArrowRight } from 'lucide-react';
+import { categories } from '../../utils/categories';
 import './Home.css';
 
 export function Home() {
   const { products, loading } = useProducts();
-  const { loyaltyData, getTierBenefits } = useLoyalty();
 
-  // Create sections with real data
-  const bestSellers = products.filter(p => p.price > 1000).slice(0, 4);
-  const newArrivals = products.slice(-4);
-  const seasonalProducts = products.filter(p => p.tags?.some(tag => ['summer', 'winter', 'spring', 'fall'].includes(tag))).slice(0, 4);
+  // Best sellers are the products staff marked as trending; until any are, show the newest.
+  const newestFirst = [...products].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const trending = newestFirst.filter(p => p.trending);
+  const bestSellers = (trending.length > 0 ? trending : newestFirst).slice(0, 8);
+  const shown = new Set(bestSellers.map(p => p.id));
+  const moreProducts = newestFirst.filter(p => !shown.has(p.id)).slice(0, 8);
+  const seasonalProducts = products
+    .filter(p => p.tags?.some(tag => ['summer', 'winter', 'spring', 'fall'].includes(tag)))
+    .slice(0, 4);
 
-  const tierBenefits = getTierBenefits();
+  const grid = (list) => (
+    <div className="products-grid">
+      {list.map(p => <ProductCard key={p.id} product={p} />)}
+    </div>
+  );
 
-  const renderProductGrid = (title, productList) => {
-    if (loading) {
-      return (
-        <div className="products-grid">
-          {Array.from({ length: 4 }).map((_, index) => <ProductCardSkeleton key={index} />)}
-        </div>
-      );
-    }
-    if (productList.length === 0) {
-      return <p>No {title.toLowerCase()} found.</p>;
-    }
-    return (
-      <div className="products-grid">
-        {productList.map(p => <ProductCard key={p.id} product={p} />)}
-      </div>
-    );
-  };
+  const skeletons = (
+    <div className="products-grid">
+      {Array.from({ length: 4 }).map((_, i) => <ProductCardSkeleton key={i} />)}
+    </div>
+  );
 
   return (
     <div className="home-container">
-
-      {/* Best Sellers */}
-      <section className="bestsellers">
-        <h2>⭐ Best Sellers</h2>
-        {renderProductGrid("Best Sellers", bestSellers)}
+      <section className="hero">
+        <div className="hero-inner">
+          <h1>Kitchenware for homes and hotels</h1>
+          <p>
+            Cookware, plates, knives and more from our shop at Kamukunji Gateway Mall, Nairobi.
+            Pay with M-Pesa. Delivery is free.
+          </p>
+          <div className="hero-actions">
+            <Link to="/category/cookware" className="btn-solid">Shop cookware</Link>
+            <Link to="/offers" className="btn-ghost">See offers</Link>
+          </div>
+        </div>
       </section>
 
-      {/* Season Bundles Preview */}
-      { (loading || seasonalProducts.length > 0) && (
-        <section className="season-bundles-preview">
-          <div className="preview-header">
-            <div>
-              <h2>🎯 Explore Season Bundles</h2>
-              <p>Discover curated collections for every season</p>
-            </div>
-            <Link to="/season-bundling" className="view-all-btn">
-              View All
-              <ArrowRight size={18} />
+      <nav className="category-rail" aria-label="Shop by category">
+        {categories.map(([slug, label]) => (
+          <Link key={slug} to={`/category/${slug}`} className="category-pill">{label}</Link>
+        ))}
+      </nav>
+
+      <section className="home-section">
+        <div className="section-head">
+          <h2>{trending.length > 0 ? 'Best sellers' : 'Our products'}</h2>
+        </div>
+        {loading ? skeletons : bestSellers.length > 0 ? grid(bestSellers) : (
+          <p className="empty-note">Products are being added. Please check back soon.</p>
+        )}
+      </section>
+
+      {!loading && seasonalProducts.length > 0 && (
+        <section className="home-section">
+          <div className="section-head">
+            <h2>Season bundles</h2>
+            <Link to="/season-bundling" className="section-link">
+              View all <ArrowRight size={16} />
             </Link>
           </div>
-          {renderProductGrid("Seasonal Products", seasonalProducts)}
+          {grid(seasonalProducts)}
         </section>
       )}
 
-      {/* New Arrivals */}
-      <section className="new-arrivals">
-        <h2>🆕 New Arrivals</h2>
-        {renderProductGrid("New Arrivals", newArrivals)}
-      </section>
-
-      {/* Loyalty Program Preview */}
-      <section className="loyalty-preview">
-        <div className="loyalty-preview-card">
-          <div className="loyalty-content">
-            <h2>💎 Earn Rewards with Our Loyalty Program</h2>
-            <p>Join our customer loyalty program and earn points on every purchase!</p>
-            <div className="loyalty-highlights">
-              <div className="highlight">
-                <Award size={24} />
-                <span>Earn 1 point per 10 KES spent</span>
-              </div>
-              <div className="highlight">
-                <Gift size={24} />
-                <span>Unlock exclusive tier benefits</span>
-              </div>
-              <div className="highlight">
-                <Star size={24} />
-                <span>Redeem points for discounts</span>
-              </div>
-            </div>
-            <div className="loyalty-user-info">
-              {loyaltyData?.tier ? (
-                <>
-                  <p className="user-tier">
-                    Current Tier: <strong>{tierBenefits?.name}</strong>
-                  </p>
-                  <p className="user-points">
-                    Your Points: <strong>{loyaltyData?.points?.toLocaleString() || 0}</strong>
-                  </p>
-                </>
-              ) : (
-                <p>Register to start earning points!</p>
-              )}
-            </div>
-            <Link to="/loyalty" className="loyalty-btn">
-              Learn More About Loyalty Program
-              <ArrowRight size={18} />
-            </Link>
+      {!loading && moreProducts.length > 0 && (
+        <section className="home-section">
+          <div className="section-head">
+            <h2>More to explore</h2>
           </div>
-          <div className="loyalty-visual">
-            <div className="loyalty-badge">
-              {loyaltyData?.tier === 'bronze' && '🥉'}
-              {loyaltyData?.tier === 'silver' && '🥈'}
-              {loyaltyData?.tier === 'gold' && '🥇'}
-              {loyaltyData?.tier === 'platinum' && '👑'}
-              {!loyaltyData?.tier && '💎'}
-            </div>
+          {grid(moreProducts)}
+        </section>
+      )}
+
+      <section className="trust-section" aria-label="Why shop with us">
+        <div className="trust-item">
+          <Smartphone size={22} />
+          <div>
+            <h3>Pay with M-Pesa</h3>
+            <p>A prompt goes to your phone</p>
+          </div>
+        </div>
+        <div className="trust-item">
+          <Truck size={22} />
+          <div>
+            <h3>Free delivery</h3>
+            <p>On every order</p>
+          </div>
+        </div>
+        <div className="trust-item">
+          <RefreshCw size={22} />
+          <div>
+            <h3>7-day returns</h3>
+            <p>If something isn't right</p>
           </div>
         </div>
       </section>
 
-      {/* Trust Signals */}
-      <section className="trust-section">
-        <div className="trust-item">
-          <Shield size={32} />
-          <h3>Secure Payment</h3>
-          <p>M-Pesa & Cards Accepted</p>
+      <Link to="/loyalty" className="loyalty-strip">
+        <div>
+          <h2>Earn points on every order</h2>
+          <p>See how the loyalty program works</p>
         </div>
-        <div className="trust-item">
-          <Truck size={32} />
-          <h3>2-Hour Delivery</h3>
-          <p>Nairobi & Surrounds</p>
-        </div>
-        <div className="trust-item">
-          <RefreshCw size={32} />
-          <h3>Easy Returns</h3>
-          <p>7-Day Guarantee</p>
-        </div>
-        <div className="trust-item">
-          <Star size={32} />
-          <h3>4.8/5 Rating</h3>
-          <p>10,000+ Reviews</p>
-        </div>
-      </section>
-
-      {/* WhatsApp Support */}
-      <a href="https://wa.me/254708542589" target="_blank" rel="noopener noreferrer" className="whatsapp-float">
-        <MessageCircle size={30} />
-        <span>Need Help?</span>
-      </a>
+        <ArrowRight size={22} />
+      </Link>
     </div>
   );
 }

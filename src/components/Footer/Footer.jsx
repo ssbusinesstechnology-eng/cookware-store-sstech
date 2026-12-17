@@ -132,9 +132,7 @@ export function Footer() {
           <div className="container">
             <p>&copy; 2026 Cookware. Kitchenware. Hotel Supplies. Decor. All rights reserved.</p>
             <div className="footer-links">
-              <Link to="/privacy">Privacy Policy</Link>
-              <Link to="/terms">Terms of Service</Link>
-              <Link to="/return-policy">Return & Policy</Link>
+              <Link to="/returns">Returns</Link>
             </div>
           </div>
         </div>

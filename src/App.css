@@ -134,7 +134,7 @@ body {
   
   /* Products grid mobile */
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 0.75rem;
   }
   
@@ -168,7 +168,7 @@ body {
 /* Tablet styles (768px - 1024px) */
 @media (min-width: 768px) and (max-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 1rem;
   }
   
@@ -180,8 +180,8 @@ body {
 /* Desktop styles (1024px+) */
 @media (min-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-    gap: 1.5rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 1.25rem;
   }
 }
 
