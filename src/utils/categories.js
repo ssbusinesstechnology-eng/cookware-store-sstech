@@ -14,3 +14,8 @@ export const categories = [
   ['saltshakers', 'Salt Shakers'],
   ['sugardish', 'Sugardish'],
 ];
+
+const labels = Object.fromEntries(categories);
+
+// Friendly name for a category slug (falls back to the slug)
+export const categoryLabel = (slug) => labels[slug] || slug;
