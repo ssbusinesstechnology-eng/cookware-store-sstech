@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { categoryLabel } from '../../utils/categories';
 import { Plus } from 'lucide-react';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useCart } from '../../context/CartContext';
@@ -34,7 +35,7 @@ export function ProductCard({ product }) {
       </div>
 
       <div className="product-info">
-        <span className="product-category">{product.category_slug}</span>
+        <span className="product-category">{categoryLabel(product.category_slug)}</span>
         <h3 className="product-name">{product.name}</h3>
         <div className="product-bottom">
           <p className="product-price">{formatPrice(product.price)}</p>

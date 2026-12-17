@@ -1,4 +1,5 @@
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { categoryLabel } from '../../utils/categories';
 import { useProducts } from '../../context/ProductContext';
 import { useCart } from '../../context/CartContext';
 import { ArrowLeft, Minus, Plus } from 'lucide-react';
@@ -71,7 +72,7 @@ export function ProductDetail() {
         </div>
 
         <div className="product-info-section">
-          <span className="detail-category">{product.category_slug}</span>
+          <span className="detail-category">{categoryLabel(product.category_slug)}</span>
           <h1 className="product-title">{product.name}</h1>
 
           <div className="detail-price-row">
