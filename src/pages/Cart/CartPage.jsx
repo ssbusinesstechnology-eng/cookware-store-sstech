@@ -15,7 +15,7 @@ export function CartPage() {
         <h2>Your cart is empty</h2>
         <p>Add some products to get started!</p>
         <Link to="/" className="shop-btn">
-          <ArrowLeft size={20} /> Continue Shopping
+          <ArrowLeft size={20} /> Continue shopping
         </Link>
       </div>
     );
@@ -23,7 +23,7 @@ export function CartPage() {
 
   return (
     <div className="cart-container">
-      <h1>Shopping Cart ({cart.length} items)</h1>
+      <h1>Your cart ({cart.length} {cart.length === 1 ? 'item' : 'items'})</h1>
       
       <div className="cart-content">
         <div className="cart-items">

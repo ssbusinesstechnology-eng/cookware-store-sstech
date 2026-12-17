@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Search, ChevronDown, Menu, X } from 'lucide-react';
+import { ShoppingCart, Search, ChevronDown, Menu, X, User, MessageCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useProducts } from '../../context/ProductContext';
@@ -7,23 +7,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
 import { checkIsStaff } from '../../utils/staff';
+import { categories } from '../../utils/categories';
 import './Header.css';
-
-const categories = [
-  ['cookware', 'Cookware'],
-  ['knives', 'Knives'],
-  ['plates', 'Plates'],
-  ['cups', 'Cups'],
-  ['glasses', 'Glasses'],
-  ['fancyplastic', 'Fancy Plastic'],
-  ['kitchenaccesories', 'Kitchen Accessories'],
-  ['decor', 'Decor'],
-  ['flaskbottles', 'Flask & Bottles'],
-  ['mats', 'Mats'],
-  ['tray', 'Tray'],
-  ['saltshakers', 'Salt Shakers'],
-  ['sugardish', 'Sugardish'],
-];
 
 export function Header() {
   const { getTotalItems } = useCart();
@@ -85,14 +70,16 @@ export function Header() {
       // Close dropdowns
       if (!profileRef.current?.contains(e.target) && !profileDropdownHovered) setIsProfileOpen(false);
       if (!searchRef.current?.contains(e.target)) setSuggestions([]);
-      // Close mobile menu if clicked outside and it's open
-      if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(e.target) && e.target.className !== 'mobile-menu-toggle') {
-        setIsMobileMenuOpen(false);
-      }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [isMobileMenuOpen, profileDropdownHovered]);
+  }, [profileDropdownHovered]);
+
+  // Stop the page scrolling behind the open menu.
+  useEffect(() => {
+    document.body.style.overflow = isMobile && isMobileMenuOpen ? 'hidden' : '';
+    return () => { document.body.style.overflow = ''; };
+  }, [isMobile, isMobileMenuOpen]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -165,7 +152,7 @@ export function Header() {
               />
 
               <button className="search-submit" type="submit" aria-label="Search">
-                <Search size={24} />
+                <Search size={20} />
               </button>
             </form>
 
@@ -220,13 +207,7 @@ export function Header() {
                   aria-haspopup="true"
                   aria-expanded={isProfileOpen}
                 >
-                  <img
-                    src="/Image/cookware-icon.svg"
-                    alt="Cookware"
-                    className="profile-icon-img"
-                    loading="eager"
-                    decoding="sync"
-                  />
+                  <User size={20} aria-label="Account" />
                 </button>
                 {isProfileOpen && (
                   <div className="profile-menu">
@@ -246,11 +227,28 @@ export function Header() {
             </div>
           </div>
         </div>
+
+        <nav className="header-nav" aria-label="Categories">
+          {categories.map(([slug, label]) => (
+            <Link key={slug} to={`/category/${slug}`} className="header-nav-link">{label}</Link>
+          ))}
+          <Link to="/offers" className="header-nav-link header-nav-offers">Offers</Link>
+        </nav>
       </div>
 
       {isMobile && isMobileMenuOpen && (
-        <div className="mobile-menu-overlay" ref={mobileMenuRef}>
+        <div
+          className="mobile-menu-overlay"
+          ref={mobileMenuRef}
+          onClick={(e) => { if (e.target === e.currentTarget) setIsMobileMenuOpen(false); }}
+        >
           <div className="mobile-menu">
+            <div className="mobile-menu-head">
+              <span>Menu</span>
+              <button className="icon-button" onClick={() => setIsMobileMenuOpen(false)} aria-label="Close menu">
+                <X size={20} />
+              </button>
+            </div>
             {/* Categories */}
             <div className="mobile-menu-section">
               <h3 className="mobile-menu-title">Categories</h3>
@@ -289,6 +287,15 @@ export function Header() {
               <Link to="/offers" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Offers</Link>
               <Link to="/season-bundling" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Season Bundling</Link>
               <Link to="/loyalty" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Loyalty Program</Link>
+              <a
+                href="https://wa.me/254708542589?text=Hello%20Cookware,%20I%20need%20help%20choosing%20kitchenware"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mobile-menu-item"
+              >
+                <MessageCircle size={16} style={{ verticalAlign: '-3px', marginRight: 8 }} />
+                Chat on WhatsApp
+              </a>
             </div>
           </div>
         </div>
