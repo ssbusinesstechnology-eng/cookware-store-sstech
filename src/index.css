@@ -13,7 +13,7 @@ html {
 
 body {
   font-family: var(--font-family-primary);
-  background: #ffffff;
+  background: var(--ivory);
   color: var(--darker-gray);
   line-height: var(--line-height-normal);
   font-size: var(--font-size-base);

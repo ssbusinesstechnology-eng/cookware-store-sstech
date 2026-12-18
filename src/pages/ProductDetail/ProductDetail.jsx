@@ -2,7 +2,9 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { categoryLabel } from '../../utils/categories';
 import { useProducts } from '../../context/ProductContext';
 import { useCart } from '../../context/CartContext';
-import { ArrowLeft, Minus, Plus, Smartphone, Truck, RefreshCw } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Smartphone, Truck, RefreshCw, MessageCircle } from 'lucide-react';
+import { ProductCard } from '../../components/ProductCard/ProductCard';
+import { whatsappLink } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
@@ -45,6 +47,13 @@ export function ProductDetail() {
   const lowStock = !soldOut && stock <= (product.low_stock_threshold || 5);
   const maxQty = Math.max(1, Math.min(stock || 1, 99));
   const totalPrice = product.price * quantity;
+
+  // Same category first, then anything else with a photo.
+  const others = products.filter(p => p.id !== product.id);
+  const related = [
+    ...others.filter(p => p.category_slug === product.category_slug),
+    ...others.filter(p => p.category_slug !== product.category_slug),
+  ].slice(0, 4);
 
   return (
     <div className="product-detail-container">
@@ -131,8 +140,26 @@ export function ProductDetail() {
               {quantity > 1 ? `Buy now · ${formatPrice(totalPrice)}` : 'Buy now'}
             </button>
           </div>
+
+          <a
+            className="ask-whatsapp"
+            href={whatsappLink(`Hello Cookware, I would like to ask about: ${product.name}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <MessageCircle size={18} /> Ask about this item on WhatsApp
+          </a>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="related" aria-labelledby="related-title">
+          <h2 id="related-title">You may also like</h2>
+          <div className="related-grid">
+            {related.map(p => <ProductCard key={p.id} product={p} />)}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

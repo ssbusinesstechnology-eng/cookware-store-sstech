@@ -1,7 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Search, ChevronDown, Menu, X, User, MessageCircle } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
-import { useCurrency } from '../../context/CurrencyContext';
 import { useProducts } from '../../context/ProductContext';
 import { useState, useRef, useEffect } from 'react';
 import { useMobile } from '../../hooks/useMobile';
@@ -12,7 +11,6 @@ import './Header.css';
 
 export function Header() {
   const { getTotalItems } = useCart();
-  const { currency, setCurrency, availableCurrencies } = useCurrency();
   const { products } = useProducts();
   const navigate = useNavigate();
   const { isMobile } = useMobile();
@@ -181,16 +179,6 @@ export function Header() {
 
           <div className="header-actions">
             <div className="icon-group">
-              <select
-                className="currency-select"
-                aria-label="Currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-              >
-                {availableCurrencies.map(code => (
-                  <option key={code} value={code}>{code}</option>
-                ))}
-              </select>
               <div
                 className="profile-dropdown"
                 ref={profileRef}

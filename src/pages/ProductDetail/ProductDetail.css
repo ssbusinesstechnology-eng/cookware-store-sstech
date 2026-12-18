@@ -58,7 +58,7 @@
 .detail-category { color: var(--muted); font-size: 13px; text-transform: capitalize; }
 .product-title { margin: 0.15rem 0 0.6rem; font-size: clamp(1.6rem, 5vw, 2.25rem); font-weight: 700; line-height: 1.15; }
 .detail-price-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
-.product-detail-container .product-price { margin: 0; color: var(--ink); font: 800 clamp(1.6rem, 5vw, 2rem) var(--font-num); font-variant-numeric: tabular-nums; }
+.detail-price-row .product-price { margin: 0; color: var(--ink); font: 800 clamp(1.6rem, 5vw, 2rem) var(--font-num); font-variant-numeric: tabular-nums; }
 .stock-note { padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .stock-in { background: var(--sage); color: var(--pine); }
 .stock-low { background: #fdf0e0; color: var(--brass); }
@@ -127,3 +127,10 @@
 .detail-assurance li { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); font-size: 14.5px; }
 .detail-assurance svg { color: var(--brass); flex: none; }
 @media (min-width: 640px) { .detail-assurance { grid-template-columns: repeat(3, auto); justify-content: space-between; } }
+
+.ask-whatsapp { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; margin-top: 1rem; color: var(--pine); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+.ask-whatsapp:hover { text-decoration: underline; text-underline-offset: 3px; }
+.related { margin-top: 3.5rem; }
+.related h2 { margin: 0 0 1rem; font-size: clamp(1.7rem, 4.5vw, 2.2rem); font-weight: 600; }
+.related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 768px) { .related-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
