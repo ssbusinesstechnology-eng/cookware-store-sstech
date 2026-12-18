@@ -3,6 +3,7 @@ import {
   Phone, Mail, MapPin, Instagram, Youtube, MessageCircle, Shield, 
   Truck, RefreshCw, Star, Heart, Clock, Headphones, Info, FileText
 } from 'lucide-react';
+import { business, whatsappLink } from '../../config/business';
 import './Footer.css';
 
 export function Footer() {
@@ -27,10 +28,10 @@ export function Footer() {
                   />
                   <span>Cookware</span>
                 </Link>
-                <p className="tagline">Kitchenware, hotel supplies and decor since 2018</p>
+                <p className="tagline">{business.tagline}</p>
                 <p className="address">
                   <MapPin size={16} />
-                  <span>Nairobi, Kenya - Kamukunji Gateway Mall 2nd Floor Shop 24</span>
+                  <span>{business.address}</span>
                 </p>
               </div>
 
@@ -96,19 +97,19 @@ export function Footer() {
                 <ul className="contact-list">
                   <li>
                     <Phone size={16} />
-                    <a href="tel:+254708542589">+254 708 542 589</a>
+                    <a href={business.phoneHref}>{business.phoneDisplay}</a>
                   </li>
                   <li>
                     <Mail size={16} />
-                    <a href="mailto:cookwarekitchenwish@gmail.com">cookwarekitchenwish@gmail.com</a>
+                    <a href={`mailto:${business.email}`}>{business.email}</a>
                   </li>
                   <li>
                     <MessageCircle size={16} />
-                    <a href="https://wa.me/254708542589" target="_blank" rel="noopener noreferrer">WhatsApp: 0708542589</a>
+                    <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp: 0708542589</a>
                   </li>
                   <li>
                     <MapPin size={16} />
-                    <span>Mon-Sat: 8AM-6PM</span>
+                    <span>{business.hours}</span>
                   </li>
                 </ul>
               </div>
@@ -129,7 +130,7 @@ export function Footer() {
 
       {/* WhatsApp Float Button */}
       <a 
-        href="https://wa.me/254708542589?text=Hello%20Cookware,%20I%20need%20help%20choosing%20kitchenware" 
+        href={whatsappLink('Hello Cookware, I need help choosing kitchenware')}
         target="_blank" 
         rel="noopener noreferrer" 
         className="whatsapp-float"

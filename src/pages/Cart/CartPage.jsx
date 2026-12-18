@@ -5,7 +5,7 @@ import { Trash2, Minus, Plus, ShoppingCart, ArrowLeft } from 'lucide-react';
 import './CartPage.css';
 
 export function CartPage() {
-  const { cart, updateQuantity, removeFromCart, getTotalPrice } = useCart();
+  const { cart, updateQuantity, removeFromCart, getTotalPrice, getTotalItems } = useCart();
   const { formatPrice } = useCurrency();
 
   if (cart.length === 0) {
@@ -23,7 +23,7 @@ export function CartPage() {
 
   return (
     <div className="cart-container">
-      <h1>Your cart ({cart.length} {cart.length === 1 ? 'item' : 'items'})</h1>
+      <h1>Your cart ({getTotalItems()} {getTotalItems() === 1 ? 'item' : 'items'})</h1>
       
       <div className="cart-content">
         <div className="cart-items">
@@ -37,11 +37,15 @@ export function CartPage() {
               </div>
               
               <div className="quantity-controls">
-                <button onClick={() => updateQuantity(item.id, item.quantity - 1)}>
+                <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease quantity">
                   <Minus size={16} />
                 </button>
                 <span>{item.quantity}</span>
-                <button onClick={() => updateQuantity(item.id, item.quantity + 1)}>
+                <button
+                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                  disabled={item.stock_quantity > 0 && item.quantity >= item.stock_quantity}
+                  aria-label="Increase quantity"
+                >
                   <Plus size={16} />
                 </button>
               </div>
