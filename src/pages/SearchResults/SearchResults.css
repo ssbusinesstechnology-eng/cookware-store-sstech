@@ -208,3 +208,16 @@
     font-size: 1.5rem;
   }
 }
+
+/* v3: calm editorial header, tidy filters */
+.search-results-page { background: transparent; max-width: var(--page-max); margin: 0 auto; padding: 1.5rem var(--page-pad) 3rem; min-height: 0; }
+.search-results-page .search-header { background: none; color: var(--ink); padding: 0; border-radius: 0; box-shadow: none; display: block; text-align: left; margin-bottom: 1.5rem; }
+.search-results-page .search-header h1 { display: block; font: 600 clamp(2rem, 5vw, 2.8rem)/1.1 var(--font-display); margin: 0 0 0.4rem; }
+.search-results-page .search-query { color: var(--muted); opacity: 1; font-size: 16px; }
+.search-results-page .clear-search-btn { width: auto; height: auto; border: 0; background: none; color: var(--pine); display: inline-block; border-radius: 0; }
+.search-results-page .search-container { background: #fff; border: 1px solid var(--line); box-shadow: none; border-radius: 16px; }
+.search-results-page .price-inputs { display: flex; flex-direction: row; align-items: center; gap: 0.5rem; }
+.search-results-page .price-inputs input { flex: 1; min-width: 0; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 10px; font-family: var(--font-num); }
+.search-results-page .results-info p { font-size: 15px; }
+.search-results-page .results-info strong { color: var(--pine-deep); }
+.search-results-page .browse-btn { background: var(--pine); border-radius: 999px; }
