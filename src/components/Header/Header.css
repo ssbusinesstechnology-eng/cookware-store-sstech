@@ -241,3 +241,5 @@
 
 .announce { padding: 0.45rem 1rem; background: var(--charcoal); color: #e3c98a; font-size: 12.5px; text-align: center; letter-spacing: 0.02em; }
 @media (max-width: 639px) { .announce-extra { display: none; } }
+
+.search-submit svg { display: block; }

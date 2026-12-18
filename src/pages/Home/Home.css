@@ -112,6 +112,34 @@
 .loyalty-strip h2 { margin: 0 0 0.15rem; font-size: 1.35rem; font-weight: 600; }
 .loyalty-strip p { margin: 0; color: var(--muted); font-size: 14px; }
 
+/* Phone: photo first, tidy compact blocks */
+@media (max-width: 767px) {
+  .hero-media { order: -1; }
+  .hero-media .hero-slider { aspect-ratio: 16 / 11; }
+  .hero-copy { padding: 1.35rem 1.25rem 1.5rem; }
+  .hero h1 { margin-bottom: 0.6rem; font-size: 2.05rem; line-height: 1.05; }
+  .hero-kicker { font-size: 13px; }
+  .hero-lede { margin-bottom: 1.15rem; font-size: 15px; line-height: 1.5; }
+  .hero-actions { flex-wrap: nowrap; gap: 0.6rem; }
+  .hero-actions .btn-solid,
+  .hero-actions .btn-ghost { flex: 1; padding: 0 0.75rem; }
+
+  .trust-section { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-top: 1.25rem; padding: 1rem 0; }
+  .trust-item { flex-direction: column; gap: 0.4rem; text-align: center; }
+  .trust-item h3 { font-size: 13px; line-height: 1.25; }
+  .trust-item p { display: none; }
+
+  .home-section { margin-top: 2.25rem; }
+  .section-head { margin-bottom: 0.9rem; }
+  .section-head h2 { font-size: 1.65rem; }
+  .category-tile-label { left: 0.8rem; bottom: 0.7rem; font-size: 1.15rem; }
+  .split-feature { margin-top: 2.25rem; }
+  .split-feature img { min-height: 200px; max-height: 240px; }
+  .split-copy { padding: 1.5rem 1.25rem 1.75rem; }
+  .split-copy h2 { font-size: 1.8rem; }
+  .loyalty-strip { margin-top: 2.25rem; }
+}
+
 @media (min-width: 768px) {
   .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 520px; }
   .hero-copy { align-self: center; padding: 3rem 3.25rem; }
