@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
 import { ProductCardSkeleton } from '../../components/ProductCard/ProductCardSkeleton';
@@ -6,17 +7,21 @@ import { Link } from 'react-router-dom';
 import { Smartphone, Truck, RefreshCw, ArrowRight, MessageCircle } from 'lucide-react';
 import { categories } from '../../utils/categories';
 import { whatsappLink } from '../../config/business';
+import { useReveal } from '../../utils/useReveal';
+import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
 const BULK_MESSAGE = 'Hello Cookware, I am interested in a bulk quote for my hotel, restaurant or business.';
 
 export function Home() {
   const { products, loading } = useProducts();
+  const { formatPrice } = useCurrency();
+  const [tab, setTab] = useState('featured');
 
   const newestFirst = [...products].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   // "Featured" = products staff marked as trending; until any are, show the newest.
   const trending = newestFirst.filter(p => p.trending);
-  const featured = (trending.length > 0 ? trending : newestFirst).slice(0, 8);
+  const featured = (trending.length > 0 ? trending : newestFirst).slice(0, 6);
   const heroProducts = featured.filter(p => p.image_url);
   const shown = new Set(featured.map(p => p.id));
   const moreProducts = newestFirst.filter(p => !shown.has(p.id)).slice(0, 8);
@@ -31,6 +36,13 @@ export function Home() {
       return { slug, label, count: newestFirst.filter(p => p.category_slug === slug).length, image: inCategory[0]?.image_url };
     })
     .filter(t => t.count > 0);
+
+  // Shelf showcase: a "Featured" tab plus one tab per category that has products.
+  const shelfProducts = (tab === 'featured' ? featured : newestFirst.filter(p => p.category_slug === tab))
+    .filter(p => p.image_url)
+    .slice(0, 6);
+
+  useReveal([loading, products.length, tab]);
 
   // A photo for the hotels block: prefer a dinner/cutlery product.
   const bulkPhoto = (newestFirst.find(p => p.category_slug === 'plates' && p.image_url)
@@ -67,7 +79,7 @@ export function Home() {
         </div>
       </section>
 
-      <section className="trust-section" aria-label="Why shop with us">
+      <section className="trust-section reveal" aria-label="Why shop with us">
         <div className="trust-item">
           <Smartphone size={22} />
           <div><h3>Pay with M{'\u2011'}Pesa</h3><p>A prompt goes to your phone</p></div>
@@ -82,30 +94,49 @@ export function Home() {
         </div>
       </section>
 
-      {categoryTiles.length > 0 && (
-        <section className="home-section" aria-labelledby="shop-by-category">
-          <div className="section-head"><h2 id="shop-by-category">Shop by category</h2></div>
-          <div className="category-tiles">
-            {categoryTiles.map(t => (
-              <Link key={t.slug} to={`/category/${t.slug}`} className="category-tile">
-                {t.image && <img src={t.image} alt="" loading="lazy" />}
-                <span className="category-tile-label">{t.label}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="home-section" id="shop">
-        <div className="section-head">
-          <h2>{trending.length > 0 ? 'Featured products' : 'New arrivals'}</h2>
+      <section className="home-section reveal" id="shop" aria-labelledby="shelf-title">
+        <div className="section-head shelf-head">
+          <h2 id="shelf-title">What's on our shelf</h2>
+          <p>Pick a category to see what is in stock.</p>
         </div>
-        {loading ? skeletons : featured.length > 0 ? grid(featured) : (
+
+        {loading ? skeletons : products.length === 0 ? (
           <p className="empty-note">Products are being added. Please check back soon.</p>
+        ) : (
+          <>
+            <div className="shelf-tabs" role="tablist" aria-label="Product categories">
+              <button type="button" role="tab" aria-selected={tab === 'featured'}
+                className={tab === 'featured' ? 'is-active' : ''} onClick={() => setTab('featured')}>
+                {trending.length > 0 ? 'Featured' : 'New'}
+              </button>
+              {categoryTiles.map(t => (
+                <button key={t.slug} type="button" role="tab" aria-selected={tab === t.slug}
+                  className={tab === t.slug ? 'is-active' : ''} onClick={() => setTab(t.slug)}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="shelf-grid" role="tabpanel">
+              {shelfProducts.map(p => (
+                <Link key={p.id} to={`/product/${p.id}`} className="shelf-item">
+                  <span className="shelf-photo"><img src={p.image_url} alt={p.name} loading="lazy" /></span>
+                  <span className="shelf-name">{p.name}</span>
+                  <span className="shelf-price">{formatPrice(p.price)}</span>
+                </Link>
+              ))}
+            </div>
+
+            {tab !== 'featured' && (
+              <div className="shelf-more">
+                <Link to={`/category/${tab}`} className="section-link">See everything in this category <ArrowRight size={16} /></Link>
+              </div>
+            )}
+          </>
         )}
       </section>
 
-      <section className="split-feature" aria-labelledby="bulk-title">
+      <section className="split-feature reveal" aria-labelledby="bulk-title">
         {bulkPhoto && <img src={bulkPhoto} alt="" loading="lazy" />}
         <div className="split-copy">
           <p className="hero-kicker">For hotels, restaurants and caterers</p>
@@ -118,7 +149,7 @@ export function Home() {
       </section>
 
       {!loading && seasonalProducts.length > 0 && (
-        <section className="home-section">
+        <section className="home-section reveal">
           <div className="section-head">
             <h2>Season bundles</h2>
             <Link to="/season-bundling" className="section-link">View all <ArrowRight size={16} /></Link>
@@ -128,7 +159,7 @@ export function Home() {
       )}
 
       {!loading && moreProducts.length > 0 && (
-        <section className="home-section">
+        <section className="home-section reveal">
           <div className="section-head"><h2>More to explore</h2></div>
           {grid(moreProducts)}
         </section>
