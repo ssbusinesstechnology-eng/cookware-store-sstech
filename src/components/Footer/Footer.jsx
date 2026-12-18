@@ -100,7 +100,7 @@ export function Footer() {
                   </li>
                   <li>
                     <Mail size={16} />
-                    <a href="mailto:kamundia2020@gmail.com">cookwarekitchenwish@gmail.com</a>
+                    <a href="mailto:cookwarekitchenwish@gmail.com">cookwarekitchenwish@gmail.com</a>
                   </li>
                   <li>
                     <MessageCircle size={16} />
