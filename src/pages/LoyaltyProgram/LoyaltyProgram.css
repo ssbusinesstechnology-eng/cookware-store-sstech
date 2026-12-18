@@ -361,3 +361,10 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* v3 */
+.loyalty-container { padding: 1.5rem var(--page-pad) 3rem; min-height: 0; }
+.loyalty-hero { background: none; color: var(--ink); box-shadow: none; padding: 0; text-align: left; border-radius: 0; margin-bottom: 1.5rem; }
+.loyalty-hero h1 { font: 600 clamp(2rem, 5vw, 2.8rem)/1.1 var(--font-display); margin: 0 0 0.4rem; }
+.loyalty-hero p { color: var(--muted); font-size: 16px; max-width: 60ch; }
+.loyalty-card { box-shadow: none; border: 1px solid var(--line); }

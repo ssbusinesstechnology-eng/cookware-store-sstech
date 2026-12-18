@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
-import { Search, X, Filter, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Filter, ChevronDown, ChevronUp } from 'lucide-react';
 import './SearchResults.css';
 
 // Simple Levenshtein distance for "Did you mean"
@@ -109,19 +109,12 @@ export function SearchResults() {
 
   return (
     <div className="search-results-page">
-      <div className="search-header">
-        <div className="search-header-content">
-          <h1>
-            <Search size={32} />
-            Search Results
-          </h1>
-          <p className="search-query">
-            {searchQuery ? `Results for "${searchQuery}"` : 'Enter a search term'}
-          </p>
-        </div>
-        <button className="clear-search-btn" onClick={clearSearch}>
-          <X size={20} />
-        </button>
+      <div className="search-header page-head">
+        <h1>Search results</h1>
+        <p className="search-query">
+          {searchQuery ? `Showing results for "${searchQuery}"` : 'Type something in the search bar'}
+        </p>
+        <button className="clear-search-btn page-link" onClick={clearSearch}>Clear search</button>
       </div>
 
       <div className="search-layout">

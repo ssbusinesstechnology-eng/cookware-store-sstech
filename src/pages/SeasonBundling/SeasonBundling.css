@@ -386,3 +386,11 @@
     padding: 6px 10px;
   }
 }
+
+/* v3 */
+.season-bundling { background: transparent; max-width: var(--page-max); margin: 0 auto; padding: 1.5rem var(--page-pad) 3rem; min-height: 0; }
+.season-bundling .bundling-header { background: none; color: var(--ink); box-shadow: none; padding: 0; text-align: left; margin-bottom: 1.5rem; border-radius: 0; }
+.season-bundling .bundling-header h1 { font: 600 clamp(2rem, 5vw, 2.8rem)/1.1 var(--font-display); margin: 0 0 0.4rem; }
+.season-bundling .bundling-header p { color: var(--muted); opacity: 1; font-size: 16px; max-width: 60ch; }
+.season-bundling .bundle-selector, .season-bundling .controls-bar { box-shadow: none; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.season-bundling input[type="range"] { accent-color: var(--pine); }

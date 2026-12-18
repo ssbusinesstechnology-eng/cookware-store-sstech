@@ -18,7 +18,7 @@ export function LoyaltyProgram() {
     <div className="loyalty-container">
       <section className="loyalty-hero">
         <div className="hero-content">
-          <h1>💎 Customer Loyalty Program</h1>
+          <h1>Loyalty program</h1>
           <p>Earn points on every purchase and unlock exclusive rewards</p>
         </div>
       </section>

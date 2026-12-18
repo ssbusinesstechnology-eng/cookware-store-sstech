@@ -74,3 +74,12 @@
     gap: 1.5rem;
   }
 }
+/* v3 */
+.category-container { margin: 0 auto; padding: 1.5rem var(--page-pad) 3rem; }
+.category-header h1 { color: var(--ink); font: 600 clamp(2rem, 5vw, 2.8rem)/1.1 var(--font-display); }
+.category-header p { color: var(--muted); }
+.back-button { color: var(--pine); }
+.products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (min-width: 720px) { .products-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+@media (min-width: 1000px) { .products-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.back-link { background: var(--pine); border-radius: 999px; }

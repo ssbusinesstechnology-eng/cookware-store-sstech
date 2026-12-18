@@ -85,7 +85,7 @@ export function SeasonBundling() {
     <div className="season-bundling">
       <div className="bundling-header">
         <div className="header-content">
-          <h1>🛍️ Season Bundling Collections</h1>
+          <h1>Season bundles</h1>
           <p>Explore our curated seasonal collections and special bundles</p>
         </div>
       </div>
