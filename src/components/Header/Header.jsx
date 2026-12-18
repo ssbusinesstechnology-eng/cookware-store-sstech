@@ -100,6 +100,8 @@ export function Header() {
   };
 
   return (
+    <>
+    <div className="announce">Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
     <header className="header">
       <div className="header-container">
         <div className="header-row">
@@ -301,5 +303,6 @@ export function Header() {
         </div>
       )}
     </header>
+    </>
   );
 }

@@ -35,16 +35,20 @@ export function Home() {
     <div className="home-container">
       <section className="hero">
         <div className="hero-inner">
+          <p className="hero-kicker">Kamukunji Gateway Mall, Nairobi</p>
           <h1>Kitchenware for homes and hotels</h1>
           <p>
-            Cookware, plates, knives and more from our shop at Kamukunji Gateway Mall, Nairobi.
-            Pay with M-Pesa. Delivery is free.
+            Cookware, plates, knives, tea sets and more. Pay with M-Pesa. Delivery is free.
           </p>
           <div className="hero-actions">
             <Link to="/category/cookware" className="btn-solid">Shop cookware</Link>
             <Link to="/offers" className="btn-ghost">See offers</Link>
           </div>
         </div>
+        <Link to="/category/cups" className="hero-photo" aria-label="Shop tea sets">
+          <img src="/products/porcelain-tea-set-white-gold.jpg" alt="White and gold porcelain tea set" />
+          <span>Porcelain tea sets</span>
+        </Link>
       </section>
 
       <nav className="category-rail" aria-label="Shop by category">

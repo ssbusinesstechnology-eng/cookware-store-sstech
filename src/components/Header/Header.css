@@ -238,3 +238,6 @@
   .header-nav-link:hover { color: var(--ink); border-bottom-color: var(--pine); }
   .header-nav-offers { margin-left: auto; color: var(--brass); font-weight: 600; }
 }
+
+.announce { padding: 0.45rem 1rem; background: var(--charcoal); color: #e3c98a; font-size: 12.5px; text-align: center; letter-spacing: 0.02em; }
+@media (max-width: 639px) { .announce-extra { display: none; } }

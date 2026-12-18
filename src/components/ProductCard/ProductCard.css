@@ -43,7 +43,7 @@
   overflow: hidden;
 }
 .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.5rem; }
-.product-price { margin: 0; color: var(--ink); font: 700 17px var(--font-display); font-variant-numeric: tabular-nums; }
+.product-price { margin: 0; color: var(--ink); font: 700 17px var(--font-num); font-variant-numeric: tabular-nums; }
 
 .product-add {
   display: grid;
@@ -64,3 +64,6 @@
   .product-name { font-size: 16px; }
   .product-price { font-size: 19px; }
 }
+
+.product-card:hover { border-color: #d6d3d1; box-shadow: 0 8px 24px rgba(28, 25, 23, 0.08); }
+@media (prefers-reduced-motion: no-preference) { .product-card { transition: box-shadow 0.25s ease, border-color 0.25s ease; } }
