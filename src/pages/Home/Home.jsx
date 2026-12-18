@@ -8,6 +8,7 @@ import { Smartphone, Truck, RefreshCw, ArrowRight, MessageCircle } from 'lucide-
 import { categories } from '../../utils/categories';
 import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
+import { useParallax } from '../../utils/useParallax';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
@@ -43,6 +44,7 @@ export function Home() {
     .slice(0, 6);
 
   useReveal([loading, products.length, tab]);
+  useParallax([loading, products.length, tab]);
 
   // A photo for the hotels block: prefer a dinner/cutlery product.
   const bulkPhoto = (newestFirst.find(p => p.category_slug === 'plates' && p.image_url)
@@ -74,7 +76,7 @@ export function Home() {
             <Link to="/offers" className="btn-ghost">See offers</Link>
           </div>
         </div>
-        <div className="hero-media">
+        <div className="hero-media" data-depth="-0.08">
           <HeroSlider products={heroProducts} />
         </div>
       </section>
@@ -118,8 +120,8 @@ export function Home() {
             </div>
 
             <div className="shelf-grid" role="tabpanel">
-              {shelfProducts.map(p => (
-                <Link key={p.id} to={`/product/${p.id}`} className="shelf-item">
+              {shelfProducts.map((p, i) => (
+                <Link key={p.id} to={`/product/${p.id}`} className="shelf-item" data-depth={[0.12, -0.1, 0.18][i % 3]}>
                   <span className="shelf-photo"><img src={p.image_url} alt={p.name} loading="lazy" /></span>
                   <span className="shelf-name">{p.name}</span>
                   <span className="shelf-price">{formatPrice(p.price)}</span>
