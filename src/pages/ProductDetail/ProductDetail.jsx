@@ -2,7 +2,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { categoryLabel } from '../../utils/categories';
 import { useProducts } from '../../context/ProductContext';
 import { useCart } from '../../context/CartContext';
-import { ArrowLeft, Minus, Plus } from 'lucide-react';
+import { ArrowLeft, Minus, Plus, Smartphone, Truck, RefreshCw } from 'lucide-react';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
@@ -86,6 +86,12 @@ export function ProductDetail() {
             <h2>About this item</h2>
             <p>{product.description || 'No description yet.'}</p>
           </div>
+
+          <ul className="detail-assurance">
+            <li><Smartphone size={18} /> Pay with M-Pesa</li>
+            <li><Truck size={18} /> Free delivery</li>
+            <li><RefreshCw size={18} /> 7-day returns</li>
+          </ul>
 
           <div className="buy-panel">
             <div className="quantity-selector" aria-label="Quantity">

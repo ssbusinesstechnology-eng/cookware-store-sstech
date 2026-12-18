@@ -27,7 +27,7 @@ export function Footer() {
                   />
                   <span>Cookware</span>
                 </Link>
-                <p className="tagline">Premium Kitchenware & Hotel Supplies Since 2018</p>
+                <p className="tagline">Kitchenware, hotel supplies and decor since 2018</p>
                 <p className="address">
                   <MapPin size={16} />
                   <span>Nairobi, Kenya - Kamukunji Gateway Mall 2nd Floor Shop 24</span>
@@ -82,12 +82,6 @@ export function Footer() {
                     </a>
                   </li>
                   <li>
-                    <Link to="/reviews">
-                      <Star size={16} />
-                      <span>Product Reviews</span>
-                    </Link>
-                  </li>
-                  <li>
                     <Link to="/care-tips">
                       <Heart size={16} />
                       <span>Care Tips & Guides</span>
@@ -117,11 +111,6 @@ export function Footer() {
                     <span>Mon-Sat: 8AM-6PM</span>
                   </li>
                 </ul>
-
-                <div className="social-proof">
-                  <p>💬 <strong>WhatsApp Support</strong></p>
-                  <p>Get instant help choosing products</p>
-                </div>
               </div>
             </div>
           </div>

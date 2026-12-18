@@ -58,7 +58,7 @@
 .detail-category { color: var(--muted); font-size: 13px; text-transform: capitalize; }
 .product-title { margin: 0.15rem 0 0.6rem; font-size: clamp(1.6rem, 5vw, 2.25rem); font-weight: 700; line-height: 1.15; }
 .detail-price-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; }
-.product-detail-container .product-price { margin: 0; color: var(--ink); font: 800 clamp(1.6rem, 5vw, 2rem) var(--font-display); font-variant-numeric: tabular-nums; }
+.product-detail-container .product-price { margin: 0; color: var(--ink); font: 800 clamp(1.6rem, 5vw, 2rem) var(--font-num); font-variant-numeric: tabular-nums; }
 .stock-note { padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 13px; font-weight: 600; }
 .stock-in { background: var(--sage); color: var(--pine); }
 .stock-low { background: #fdf0e0; color: var(--brass); }
@@ -122,3 +122,8 @@
   .add-to-cart-btn { grid-column: 2; }
   .pay-now-btn { grid-column: 1 / -1; }
 }
+
+.detail-assurance { display: grid; gap: 0.5rem; margin: 1.25rem 0 0; padding: 1rem 1.1rem; list-style: none; border: 1px solid var(--line); border-radius: 14px; background: var(--chalk); }
+.detail-assurance li { display: flex; align-items: center; gap: 0.6rem; color: var(--ink); font-size: 14.5px; }
+.detail-assurance svg { color: var(--brass); flex: none; }
+@media (min-width: 640px) { .detail-assurance { grid-template-columns: repeat(3, auto); justify-content: space-between; } }

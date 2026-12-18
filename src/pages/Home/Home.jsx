@@ -4,6 +4,7 @@ import { ProductCardSkeleton } from '../../components/ProductCard/ProductCardSke
 import { Link } from 'react-router-dom';
 import { Smartphone, Truck, RefreshCw, ArrowRight } from 'lucide-react';
 import { categories } from '../../utils/categories';
+import { HeroSlider } from '../../components/HeroSlider/HeroSlider';
 import './Home.css';
 
 export function Home() {
@@ -13,6 +14,8 @@ export function Home() {
   const newestFirst = [...products].sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
   const trending = newestFirst.filter(p => p.trending);
   const bestSellers = (trending.length > 0 ? trending : newestFirst).slice(0, 8);
+  // Hero rotates through the best products that have photos.
+  const heroProducts = (trending.length > 0 ? trending : newestFirst).filter(p => p.image_url);
   const shown = new Set(bestSellers.map(p => p.id));
   const moreProducts = newestFirst.filter(p => !shown.has(p.id)).slice(0, 8);
   const seasonalProducts = products
@@ -35,16 +38,17 @@ export function Home() {
     <div className="home-container">
       <section className="hero">
         <div className="hero-inner">
+          <p className="hero-kicker">Kamukunji Gateway Mall, Nairobi</p>
           <h1>Kitchenware for homes and hotels</h1>
           <p>
-            Cookware, plates, knives and more from our shop at Kamukunji Gateway Mall, Nairobi.
-            Pay with M-Pesa. Delivery is free.
+            Cookware, plates, knives, tea sets and more. Pay with M‑Pesa. Delivery is free.
           </p>
           <div className="hero-actions">
             <Link to="/category/cookware" className="btn-solid">Shop cookware</Link>
             <Link to="/offers" className="btn-ghost">See offers</Link>
           </div>
         </div>
+        <HeroSlider products={heroProducts} />
       </section>
 
       <nav className="category-rail" aria-label="Shop by category">
