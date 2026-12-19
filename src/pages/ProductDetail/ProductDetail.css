@@ -150,3 +150,6 @@
 .detail-panels ul { margin: 0 0 0.75rem; padding-left: 1.1rem; color: var(--muted); font-size: 15px; line-height: 1.65; }
 .detail-panels p { margin: 0 0 0.75rem; color: var(--muted); font-size: 15px; line-height: 1.65; }
 .detail-panels a { display: inline-block; margin: 0 1rem 1rem 0; color: var(--pine); font-weight: 600; font-size: 14px; }
+
+.trade-add { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; text-align: left; margin-right: 1rem; }
+.trade-open { color: var(--pine); font-weight: 600; font-size: 14px; margin-right: 1rem; }

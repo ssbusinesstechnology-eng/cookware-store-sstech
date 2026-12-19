@@ -243,3 +243,6 @@
 @media (max-width: 639px) { .announce-extra { display: none; } }
 
 .search-submit svg { display: block; }
+
+.announce-xmas { background: #7a1624; }
+.announce-xmas strong { color: #e3c98a; font-weight: 600; }

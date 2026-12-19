@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { 
   Phone, Mail, MapPin, Instagram, Youtube, MessageCircle, Shield, 
   Truck, RefreshCw, Star, Heart, Clock, Headphones, Info, FileText
+  , Package
 } from 'lucide-react';
 import { business, whatsappLink } from '../../config/business';
 import './Footer.css';
@@ -55,6 +56,12 @@ export function Footer() {
                     <Link to="/warranty">
                       <Shield size={16} />
                       <span>Warranty & Support</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/trade">
+                      <Package size={16} />
+                      <span>Trade & bulk orders</span>
                     </Link>
                   </li>
                   <li>

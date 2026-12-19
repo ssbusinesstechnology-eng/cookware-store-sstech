@@ -223,3 +223,33 @@
   @keyframes marquee { to { transform: translateX(-50%); } }
 }
 @media (prefers-reduced-motion: reduce) { .marquee { overflow-x: auto; } }
+
+/* Christmas */
+:root { --berry: #9b1c2e; --berry-deep: #7a1624; }
+.hero-xmas { position: relative; background: linear-gradient(135deg, #f6ebe3 0%, #efe1d6 100%); }
+.hero-xmas .hero-kicker { color: var(--berry); }
+.hero-xmas h1 { color: var(--berry-deep); }
+.hero-xmas::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 6px; z-index: 2; background: repeating-linear-gradient(90deg, var(--berry) 0 24px, var(--pine) 24px 48px, #b08d3c 48px 60px); }
+.hero-xmas .btn-solid { background: var(--berry); border-color: var(--berry); }
+.hero-xmas .btn-solid:hover { background: var(--berry-deep); }
+.snow { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.snow i { position: absolute; top: -12px; left: var(--x); width: var(--z); height: var(--z); border-radius: 50%; background: #fff; opacity: 0.85; box-shadow: 0 0 4px rgba(255,255,255,0.8); }
+@media (prefers-reduced-motion: no-preference) {
+  .snow i { animation: snowfall var(--d) linear var(--s) infinite; }
+  @keyframes snowfall { to { transform: translate3d(28px, 110vh, 0); } }
+}
+@media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+.btn-berry { background: var(--berry); border-color: var(--berry); }
+.btn-berry:hover { background: var(--berry-deep); }
+
+.gifting { display: grid; gap: 1.5rem; margin-top: 1.5rem; padding: 1.5rem; border-radius: 20px; background: var(--berry-deep); color: #fbeee9; }
+.gifting .hero-kicker { color: #e3c98a; }
+.gifting h2 { margin: 0 0 0.6rem; color: #fff; font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.1; }
+.gifting p { color: #f2d9d3; line-height: 1.6; }
+.gifting-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.gifting-picks a { display: grid; gap: 0.3rem; color: #fff; text-decoration: none; }
+.gifting-picks img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; border: 3px solid rgba(255,255,255,0.9); }
+.gifting-picks span { font: 600 1rem/1.2 var(--font-display); }
+.gifting-picks em { font: 500 13px var(--font-num); font-style: normal; color: #e3c98a; }
+@media (min-width: 900px) { .gifting { grid-template-columns: 1fr 1.2fr; align-items: center; padding: 2.25rem; gap: 2.5rem; } }
+@media (max-width: 520px) { .gifting-picks span { font-size: 0.9rem; } }
