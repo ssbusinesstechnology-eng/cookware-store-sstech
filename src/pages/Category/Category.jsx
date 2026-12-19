@@ -3,10 +3,12 @@ import { useProducts } from '../../context/ProductContext';
 import { ProductCard } from '../../components/ProductCard/ProductCard';
 import { ArrowLeft } from 'lucide-react';
 import { categoryLabel } from '../../utils/categories';
+import { usePageMeta } from '../../utils/usePageMeta';
 import './Category.css';
 
 export function Category() {
   const { category } = useParams();
+  usePageMeta({ title: categoryLabel(category), description: `Shop ${categoryLabel(category)} at Cookware, Nairobi. Pay with M-Pesa.` });
   const { getProductsByCategory } = useProducts();
   const products = getProductsByCategory(category);
 

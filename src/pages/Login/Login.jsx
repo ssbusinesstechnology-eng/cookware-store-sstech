@@ -35,14 +35,14 @@ export function Login() {
     });
 
     if (error) {
-      setMessage({ type: 'error', text: '❌ ' + error.message });
+      setMessage({ type: 'error', text: '' + error.message });
     } else if (data.user) {
       // Staff status is checked after signing in; the database decides who is staff.
       if (userRole === 'employee' && !(await checkIsStaff())) {
         await supabase.auth.signOut();
         setMessage({
           type: 'error',
-          text: '❌ Access Denied: Your account is not registered as an employee.'
+          text: 'Access Denied: Your account is not registered as an employee.'
         });
         setLoading(false);
         return;
@@ -53,7 +53,7 @@ export function Login() {
 
       if (userRole === 'employee') {
         localStorage.setItem('admin_auth', 'true');
-        setMessage({ type: 'success', text: '✅ Login successful!' });
+        setMessage({ type: 'success', text: 'Login successful!' });
         setTimeout(() => navigate('/admin/add-product'), 1000);
       } else {
         // Create buyer profile in Supabase (so they appear in buyers table)
@@ -81,7 +81,7 @@ export function Login() {
           setLoading(false);
           return;
         }
-        setMessage({ type: 'success', text: '✅ Login successful! Your profile has been created.' });
+        setMessage({ type: 'success', text: 'Login successful! Your profile has been created.' });
         setTimeout(() => navigate(afterLogin), 1000);
       }
     }
@@ -94,7 +94,7 @@ export function Login() {
       {/* Left Section - Info */}
       <div className="login-left">
         <div className="login-info">
-          <h1>🛒 Cookware</h1>
+          <h1>Cookware</h1>
           <p>Premium Cookware & Kitchen Essentials</p>
           
           <div className="login-features">
@@ -229,7 +229,7 @@ export function Login() {
                 <Link to="/register" className="register-link">Create one now</Link>
               </>
             ) : (
-              <p className="info-text">👤 Contact admin to register your employee account</p>
+              <p className="info-text">Contact admin to register your employee account</p>
             )}
           </div>
         </div>

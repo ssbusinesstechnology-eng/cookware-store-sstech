@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
 import { ZoomImage } from '../../components/ZoomImage/ZoomImage';
 import { careFor } from '../../utils/careNotes';
+import { usePageMeta } from '../../utils/usePageMeta';
 import './ProductDetail.css';
 
 export function ProductDetail() {
@@ -27,6 +28,13 @@ export function ProductDetail() {
       setProduct(foundProduct);
     }
   }, [id, products, loading]);
+
+  usePageMeta(product ? {
+    title: product.name,
+    description: `${product.name}, ${formatPrice(product.price)}. ${(product.description || '').slice(0, 110)} Pay with M-Pesa.`.trim(),
+    image: product.image_url,
+    product: { ...product, inStock: product.in_stock && Number(product.stock_quantity) > 0 },
+  } : {});
 
   // "Buy Now" adds the item to the cart and goes straight to checkout, so every
   // purchase is saved as an order and paid the same way.

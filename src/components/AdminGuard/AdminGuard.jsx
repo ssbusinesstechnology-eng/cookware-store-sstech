@@ -81,7 +81,7 @@ export function AdminGuard({ children }) {
     if (data.session) {
       const authorized = await checkAuthorization(data.session);
       if (!authorized) {
-        setError('❌ Access Denied: Your account does not have admin or employee privileges.');
+        setError('Access Denied: Your account does not have admin or employee privileges.');
         // Sign out if not authorized to prevent staying in a weird state
         await supabase.auth.signOut();
         setSession(null);
@@ -108,12 +108,12 @@ export function AdminGuard({ children }) {
     return (
       <div className="admin-guard-container">
         <div className="admin-login-box">
-          <h2>🔒 Admin & Employee Access</h2>
+          <h2>Admin & Employee Access</h2>
           <p className="subtitle">Sign in to manage the store</p>
           
           {session && !isAuthorized && (
             <div className="error-message">
-              ❌ Access Denied: Your account ({session.user.email}) does not have required privileges.
+              Access Denied: Your account ({session.user.email}) does not have required privileges.
               <button onClick={handleLogout} className="text-btn">Switch Account</button>
             </div>
           )}
