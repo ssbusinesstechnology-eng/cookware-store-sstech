@@ -16,13 +16,13 @@ export function SeasonBundling() {
 
   // Season bundles configuration
   const bundles = [
-    { id: 'all', name: 'All Season Bundles', icon: '🎯' },
-    { id: 'summer', name: 'Summer Collection', icon: '☀️', color: '#FF6B6B' },
-    { id: 'winter', name: 'Winter Collection', icon: '❄️', color: '#4ECDC4' },
-    { id: 'spring', name: 'Spring Collection', icon: '🌸', color: '#95E1D3' },
-    { id: 'fall', name: 'Fall Collection', icon: '🍂', color: '#FFB347' },
-    { id: 'trending', name: 'Trending Now', icon: '🔥', color: '#FF8C42' },
-    { id: 'deals', name: 'Special Deals', icon: '💰', color: '#6BCB77' },
+    { id: 'all', name: 'All Season Bundles', icon: '' },
+    { id: 'summer', name: 'Summer Collection', icon: '', color: '#FF6B6B' },
+    { id: 'winter', name: 'Winter Collection', icon: '', color: '#4ECDC4' },
+    { id: 'spring', name: 'Spring Collection', icon: '', color: '#95E1D3' },
+    { id: 'fall', name: 'Fall Collection', icon: '', color: '#FFB347' },
+    { id: 'trending', name: 'Trending Now', icon: '', color: '#FF8C42' },
+    { id: 'deals', name: 'Special Deals', icon: '', color: '#6BCB77' },
   ];
 
   // Filter and categorize products by bundle

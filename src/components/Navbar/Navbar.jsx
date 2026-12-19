@@ -23,7 +23,7 @@ export default function Navbar() {
           onMouseEnter={() => setShowDropdown(true)}
           onMouseLeave={() => setShowDropdown(false)}
         >
-          <span className="profile-icon">👤</span>
+          <span className="profile-icon"></span>
           {showDropdown && (
             <div className="profile-dropdown">
               <Link to="/profile">My Profile</Link>
@@ -33,8 +33,7 @@ export default function Navbar() {
           )}
         </div>
         <Link to="/cart" className="cart-icon">
-          🛒
-        </Link>
+                  </Link>
       </div>
     </header>
   );

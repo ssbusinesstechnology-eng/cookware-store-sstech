@@ -23,12 +23,12 @@ export function ForgotPassword() {
 
       setMessage({
         type: 'success',
-        text: '✅ Password reset link has been sent to your email.'
+        text: 'Password reset link has been sent to your email.'
       });
     } catch (error) {
       setMessage({
         type: 'error',
-        text: '❌ ' + (error.message || 'An error occurred while sending the reset link.')
+        text: '' + (error.message || 'An error occurred while sending the reset link.')
       });
     } finally {
       setLoading(false);

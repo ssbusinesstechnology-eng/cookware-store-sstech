@@ -1,12 +1,12 @@
 {
-  "name": "Cookware Store",
-  "short_name": "Cookware Store",
-  "description": "Premium cookware and kitchen knives online store",
+  "name": "Cookware",
+  "short_name": "Cookware",
+  "description": "Kitchenware, hotel supplies and decor in Nairobi. Pay with M-Pesa.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#1976d2",
+  "theme_color": "#14532d",
   "background_color": "#ffffff",
   "screenshots": [
     {

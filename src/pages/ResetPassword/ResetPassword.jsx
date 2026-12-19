@@ -47,7 +47,7 @@ export function ResetPassword() {
 
       setMessage({
         type: 'success',
-        text: '✅ Your password has been successfully updated!'
+        text: 'Your password has been successfully updated!'
       });
 
       // Redirect to login after 3 seconds
@@ -58,7 +58,7 @@ export function ResetPassword() {
     } catch (error) {
       setMessage({
         type: 'error',
-        text: '❌ ' + (error.message || 'Failed to update password.')
+        text: '' + (error.message || 'Failed to update password.')
       });
     } finally {
       setLoading(false);

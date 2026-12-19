@@ -1,5 +1,6 @@
 import { useProducts } from '../../context/ProductContext';
 import { supabase } from '../../utils/supabaseClient';
+import { AdminLeads } from './AdminLeads';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
@@ -144,9 +145,9 @@ export function AdminPanel() {
       setDeleting(null);
       
       if (success) {
-        setMessage({ type: 'success', text: `✅ Product "${productName}" deleted successfully!` });
+        setMessage({ type: 'success', text: `Product "${productName}" deleted successfully!` });
       } else {
-        setMessage({ type: 'error', text: '❌ Failed to delete product' });
+        setMessage({ type: 'error', text: 'Failed to delete product' });
       }
     }
   };
@@ -215,7 +216,7 @@ export function AdminPanel() {
       const success = await addProduct(productToAdd);
       
       if (success) {
-        setMessage({ type: 'success', text: '✅ Product added successfully!' });
+        setMessage({ type: 'success', text: 'Product added successfully!' });
         setNewProduct({
           name: '',
           price: '',
@@ -229,7 +230,7 @@ export function AdminPanel() {
         });
         setImageFiles([]);
       } else {
-        setMessage({ type: 'error', text: '❌ Failed to add product. Please check console for details.' });
+        setMessage({ type: 'error', text: 'Failed to add product. Please check console for details.' });
       }
     } catch (error) {
       setMessage({ type: 'error', text: 'Upload failed: ' + error.message });
@@ -275,9 +276,9 @@ export function AdminPanel() {
 
       if (error) {
         console.error('Supabase error adding employee:', error);
-        setMessage({ type: 'error', text: '❌ Failed to add employee: ' + error.message });
+        setMessage({ type: 'error', text: 'Failed to add employee: ' + error.message });
       } else if (data && data.length > 0) {
-        setMessage({ type: 'success', text: `✅ Employee "${newEmployee.full_name}" added successfully!` });
+        setMessage({ type: 'success', text: `Employee "${newEmployee.full_name}" added successfully!` });
         setNewEmployee({ full_name: '', email: '', phone: '', department: 'sales' });
         // Reload employees list
         await loadEmployees();
@@ -318,9 +319,9 @@ export function AdminPanel() {
           .eq('id', employeeId);
 
         if (error) {
-          setMessage({ type: 'error', text: '❌ Failed to delete employee' });
+          setMessage({ type: 'error', text: 'Failed to delete employee' });
         } else {
-          setMessage({ type: 'success', text: `✅ Employee "${employeeName}" deleted successfully!` });
+          setMessage({ type: 'success', text: `Employee "${employeeName}" deleted successfully!` });
           await loadEmployees();
         }
       } catch (error) {
@@ -336,13 +337,13 @@ export function AdminPanel() {
     <div className="admin-panel">
       <div className="admin-header">
         <div className="admin-title-section">
-          <h1>🛠️ Admin Dashboard</h1>
+          <h1>Admin Dashboard</h1>
           <div className="admin-tabs">
             <button 
               className={`tab-btn ${activeTab === 'products' ? 'active' : ''}`}
               onClick={() => setActiveTab('products')}
             >
-              📦 Products
+              Products
             </button>
             <button 
               className={`tab-btn ${activeTab === 'orders' ? 'active' : ''}`}
@@ -351,7 +352,13 @@ export function AdminPanel() {
                 loadAllOrders();
               }}
             >
-              📋 Orders
+              Orders
+            </button>
+            <button 
+              className={`tab-btn ${activeTab === 'leads' ? 'active' : ''}`}
+              onClick={() => setActiveTab('leads')}
+            >
+              Leads
             </button>
             <button 
               className={`tab-btn ${activeTab === 'employees' ? 'active' : ''}`}
@@ -360,7 +367,7 @@ export function AdminPanel() {
                 loadEmployees();
               }}
             >
-              👥 Employees
+              Employees
             </button>
           </div>
         </div>
@@ -381,7 +388,7 @@ export function AdminPanel() {
         <>
           <div className="admin-actions">
             <section className="add-single-product">
-              <h2>➕ Add Single Product</h2>
+              <h2>Add Single Product</h2>
               <form onSubmit={handleAddProduct}>
                 {/* ... existing single product form fields ... */}
                 <div className="form-group">
@@ -454,7 +461,7 @@ export function AdminPanel() {
                 </div>
 
                 <div className="stock-management-section">
-                  <h3>📦 Stock Management</h3>
+                  <h3>Stock Management</h3>
                   <div className="form-row">
                     <div className="form-group">
                       <label htmlFor="stock_quantity">Initial Stock Quantity *</label>
@@ -484,7 +491,7 @@ export function AdminPanel() {
                 </div>
 
                 <div className="bundling-section">
-                  <h3>🎯 Season Bundling</h3>
+                  <h3>Season Bundling</h3>
                   <div className="form-group">
                     <label>Season Tags</label>
                     <div className="checkbox-group">
@@ -527,7 +534,7 @@ export function AdminPanel() {
                         checked={newProduct.trending}
                         onChange={(e) => setNewProduct({...newProduct, trending: e.target.checked})}
                       />
-                      <span>Mark as Trending 🔥</span>
+                      <span>Mark as Trending </span>
                     </label>
                   </div>
                 </div>
@@ -553,7 +560,7 @@ export function AdminPanel() {
 
           {/* Products List Section */}
           <section className="products-list-section">
-            <h2>📦 Manage Products ({products.length})</h2>
+            <h2>Manage Products ({products.length})</h2>
             {/* ... products table ... */}
             <div className="products-table-wrapper">
                 <table className="products-table">
@@ -586,10 +593,10 @@ export function AdminPanel() {
                               {product.stock_quantity} in stock
                             </span>
                             {product.stock_quantity <= (product.low_stock_threshold || 5) && product.stock_quantity > 0 && (
-                              <span className="low-stock-warning" title="Low stock alert!">⚠️ Low</span>
+                              <span className="low-stock-warning" title="Low stock alert!">Low</span>
                             )}
                             {product.stock_quantity === 0 && (
-                              <span className="out-of-stock-alert">🚫 Out</span>
+                              <span className="out-of-stock-alert">Out</span>
                             )}
                           </div>
                         </td>
@@ -613,9 +620,11 @@ export function AdminPanel() {
         </>
       )}
 
+      {activeTab === 'leads' && <AdminLeads />}
+
       {activeTab === 'orders' && (
         <section className="admin-orders">
-          <h2>📋 Centralized Order Management</h2>
+          <h2>Centralized Order Management</h2>
           <div className="orders-grid">
             {allOrders.map(order => (
               <div key={order.id} className="admin-order-card">
@@ -649,7 +658,7 @@ export function AdminPanel() {
 
                 {order.needs_review && (
                   <div className="order-review-flag" style={{ background: '#fff3cd', border: '1px solid #ffc107', borderRadius: '6px', padding: '0.6rem 0.8rem', margin: '0.5rem 0' }}>
-                    <strong>⚠ Needs your attention</strong>
+                    <strong>Needs your attention</strong>
                     <p style={{ whiteSpace: 'pre-line', margin: '0.3rem 0' }}>{order.review_note}</p>
                     <button type="button" onClick={() => resolveReview(order.id)}>Mark as handled</button>
                   </div>
@@ -678,7 +687,7 @@ export function AdminPanel() {
       {activeTab === 'employees' && (
         <>
           <form onSubmit={handleAddEmployee}>
-            <h2>➕ Add New Employee</h2>
+            <h2>Add New Employee</h2>
 
             <div className="form-group">
               <label htmlFor="emp_name">Full Name *</label>
@@ -738,7 +747,7 @@ export function AdminPanel() {
 
           {/* Employees List Section */}
           <section className="employees-list-section">
-            <h2>👥 Manage Employees ({employees.length})</h2>
+            <h2>Manage Employees ({employees.length})</h2>
             
             {employees.length === 0 ? (
               <p className="no-employees">No employees yet. Add your first employee above!</p>
