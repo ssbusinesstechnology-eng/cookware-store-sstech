@@ -77,7 +77,7 @@ export function ProductProvider({ children }) {
       
       if (data && data.length > 0) {
         setProducts(prev => [...prev, ...data]);
-        console.log('✅ Product added to Supabase:', data[0]);
+        console.log('Product added to Supabase:', data[0]);
         return true;
       }
       return false;

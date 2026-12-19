@@ -4,12 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
     <meta name="theme-color" content="#14532d" />
-    <meta name="description" content="Cookware - Premium Kitchen Store with cookware, knives, plates, and more" />
-    <meta name="keywords" content="cookware, kitchenware, kitchen supplies, plates, knives" />
+    <meta name="description" content="Tea sets, dinner sets, cutlery and kitchen essentials in Nairobi. Order online, pay with M-Pesa. Kamukunji Gateway Mall, 2nd Floor, Shop 24." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Cookware" />
+    <meta property="og:title" content="Cookware | Kitchenware, hotel supplies and decor in Nairobi" />
+    <meta property="og:description" content="Tea sets, dinner sets, cutlery and kitchen essentials. Pay with M-Pesa." />
+    <meta property="og:image" content="https://cookware-store-sstech.vercel.app/products/porcelain-tea-set-white-gold.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Cookware" />
-    <title>Cookware - Premium Kitchen Store</title>
+    <title>Cookware | Kitchenware, hotel supplies and decor in Nairobi</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,33 +26,6 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <script>
-      // Register service worker for PWA functionality
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('/service-worker.js')
-            .then((registration) => {
-              console.log('Service Worker registered successfully:', registration);
-            })
-            .catch((error) => {
-              console.log('Service Worker registration failed:', error);
-            });
-        });
-
-        // Prompt for updates
-        let deferredPrompt;
-        window.addEventListener('beforeinstallprompt', (e) => {
-          e.preventDefault();
-          deferredPrompt = e;
-          console.log('Install prompt available');
-        });
-
-        // Handle app installation
-        window.addEventListener('appinstalled', () => {
-          console.log('App installed');
-          deferredPrompt = null;
-        });
-      }
-    </script>
+    <script src="/sw-register.js" defer></script>
   </body>
 </html>

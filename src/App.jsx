@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { RouteFx } from './components/RouteFx/RouteFx';
+import { Analytics } from '@vercel/analytics/react';
 import { ProductProvider } from './context/ProductContext';
 import { CartProvider } from './context/CartContext';
 import { LoyaltyProvider } from './context/LoyaltyContext';
@@ -71,6 +72,7 @@ function App() {
               </main>
               <Footer />
               <PWAInstall />
+              <Analytics />
             </div>
           </BrowserRouter>
         </LoyaltyProvider>
