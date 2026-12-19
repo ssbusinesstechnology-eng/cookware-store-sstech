@@ -81,6 +81,16 @@ export function Home() {
         </div>
       </section>
 
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map(n => (
+            <ul key={n}>
+              {categories.map(([slug, label]) => <li key={slug}>{label}</li>)}
+            </ul>
+          ))}
+        </div>
+      </div>
+
       <section className="trust-section reveal" aria-label="Why shop with us">
         <div className="trust-item">
           <Smartphone size={22} />

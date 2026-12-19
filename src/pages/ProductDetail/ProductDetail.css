@@ -139,3 +139,14 @@
   .add-to-cart-btn, .pay-now-btn { padding: 0 0.6rem; font-size: 14px; white-space: nowrap; }
   .quantity-selector button { width: 34px; }
 }
+
+/* v4: details panels */
+.detail-panels { margin: 1.25rem 0; border-top: 1px solid var(--line); }
+.detail-panels details { border-bottom: 1px solid var(--line); }
+.detail-panels summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; color: var(--ink); font: 600 1.15rem var(--font-display); list-style: none; }
+.detail-panels summary::-webkit-details-marker { display: none; }
+.detail-panels summary::after { content: '+'; font: 400 1.4rem var(--font-family-primary); color: var(--brass); transition: transform 0.25s ease; }
+.detail-panels details[open] summary::after { transform: rotate(45deg); }
+.detail-panels ul { margin: 0 0 0.75rem; padding-left: 1.1rem; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.detail-panels p { margin: 0 0 0.75rem; color: var(--muted); font-size: 15px; line-height: 1.65; }
+.detail-panels a { display: inline-block; margin: 0 1rem 1rem 0; color: var(--pine); font-weight: 600; font-size: 14px; }

@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { RouteFx } from './components/RouteFx/RouteFx';
 import { ProductProvider } from './context/ProductContext';
 import { CartProvider } from './context/CartContext';
 import { LoyaltyProvider } from './context/LoyaltyContext';
@@ -9,24 +11,24 @@ import PWAInstall from './components/PWAInstall/PWAInstall';
 import { Home } from './pages/Home/Home';
 import { ProductDetail } from './pages/ProductDetail/ProductDetail';
 import { CartPage } from './pages/Cart/CartPage';
-import { Checkout } from './pages/Checkout/Checkout';
+const Checkout = lazy(() => import('./pages/Checkout/Checkout').then(m => ({ default: m.Checkout })));
 import { Login } from './pages/Login/Login';
-import { Register } from './pages/Register/Register';
-import { ForgotPassword } from './pages/ForgotPassword/ForgotPassword';
-import { ResetPassword } from './pages/ResetPassword/ResetPassword';
-import { AdminPanel } from './pages/Adminpanel/AdminPanel';
+const Register = lazy(() => import('./pages/Register/Register').then(m => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('./pages/ResetPassword/ResetPassword').then(m => ({ default: m.ResetPassword })));
+const AdminPanel = lazy(() => import('./pages/Adminpanel/AdminPanel').then(m => ({ default: m.AdminPanel })));
 import { AdminGuard } from './components/AdminGuard/AdminGuard';
-import { CareTips } from './pages/CareTips/CareTips';
-import { Shipping } from './pages/Shipping/Shipping';
-import { Returns } from './pages/Returns/Returns';
-import { Warranty } from './pages/Warranty/Warranty';
-import { FAQ } from './pages/FAQ/FAQ';
+const CareTips = lazy(() => import('./pages/CareTips/CareTips').then(m => ({ default: m.CareTips })));
+const Shipping = lazy(() => import('./pages/Shipping/Shipping').then(m => ({ default: m.Shipping })));
+const Returns = lazy(() => import('./pages/Returns/Returns').then(m => ({ default: m.Returns })));
+const Warranty = lazy(() => import('./pages/Warranty/Warranty').then(m => ({ default: m.Warranty })));
+const FAQ = lazy(() => import('./pages/FAQ/FAQ').then(m => ({ default: m.FAQ })));
 import { Category } from './pages/Category/Category'
 import { Offers } from "./pages/Offers/Offers";
-import { SeasonBundling } from './pages/SeasonBundling/SeasonBundling';
-import { SearchResults } from './pages/SearchResults/SearchResults';
-import { LoyaltyProgram } from './pages/LoyaltyProgram/LoyaltyProgram';
-import { Profile } from './pages/Profile/Profile';
+const SeasonBundling = lazy(() => import('./pages/SeasonBundling/SeasonBundling').then(m => ({ default: m.SeasonBundling })));
+const SearchResults = lazy(() => import('./pages/SearchResults/SearchResults').then(m => ({ default: m.SearchResults })));
+const LoyaltyProgram = lazy(() => import('./pages/LoyaltyProgram/LoyaltyProgram').then(m => ({ default: m.LoyaltyProgram })));
+const Profile = lazy(() => import('./pages/Profile/Profile').then(m => ({ default: m.Profile })));
 import './App.css';
 
 function App() {
@@ -39,6 +41,8 @@ function App() {
             <div className="app">
               <Header />
               <main className="main-content">
+                <RouteFx>
+                <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/product/:id" element={<ProductDetail />} />
@@ -62,6 +66,8 @@ function App() {
                   <Route path="/admin/add-product" element={<AdminGuard><AdminPanel /></AdminGuard>} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+                </Suspense>
+                </RouteFx>
               </main>
               <Footer />
               <PWAInstall />

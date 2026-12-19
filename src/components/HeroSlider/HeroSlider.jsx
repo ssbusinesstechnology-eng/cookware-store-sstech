@@ -39,7 +39,7 @@ export function HeroSlider({ products }) {
           aria-hidden={i !== current}
           tabIndex={i === current ? 0 : -1}
         >
-          <img src={p.image_url} alt={p.name} loading={i === 0 ? 'eager' : 'lazy'} />
+          <img src={p.image_url} alt={p.name} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} decoding="async" />
           <span className="hero-slide-label">{p.name}</span>
         </Link>
       ))}
