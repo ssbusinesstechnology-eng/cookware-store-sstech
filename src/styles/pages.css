@@ -17,3 +17,18 @@
 .page, .page-head, .info-card, .search-results-page, .season-bundling, .loyalty-container, .loyalty-hero, .category-container { text-align: left; }
 .info-card ul { padding-left: 1.2rem; }
 .loyalty-hero, .loyalty-hero * { text-align: left !important; }
+
+/* v4: type scale, page fade, focus */
+:root { --step-1: clamp(1.15rem, 1.05rem + 0.5vw, 1.35rem); --step-3: clamp(1.8rem, 1.4rem + 2vw, 2.6rem); --step-5: clamp(2.4rem, 1.6rem + 4vw, 4.2rem); }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+body { font-feature-settings: 'kern', 'liga'; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+:focus-visible { outline: 2px solid var(--pine); outline-offset: 3px; }
+.gallery-main .zoom-frame { height: 100%; }
+.gallery-main .zoom-frame img { object-fit: cover; }
+.route-loading { min-height: 60vh; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .route-fx { animation: route-in 0.45s ease both; }
+  @keyframes route-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}

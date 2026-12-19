@@ -30,7 +30,7 @@ export function ProductCard({ product }) {
   return (
     <div className="product-card">
       <Link to={to} className="product-image" aria-label={`View details for ${product.name}`}>
-        <img src={product.image_url} alt={product.name} loading="lazy" onError={handleImageError} />
+        <img src={product.image_url} alt={product.name} loading="lazy" decoding="async" width="600" height="600" onError={handleImageError} />
         <span className="product-view">View product</span>
         {soldOut && <span className="product-tag product-tag-out">Sold out</span>}
         {lowStock && <span className="product-tag product-tag-low">Only {product.stock_quantity} left</span>}

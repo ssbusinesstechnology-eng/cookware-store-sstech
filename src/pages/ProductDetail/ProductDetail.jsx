@@ -8,6 +8,8 @@ import { whatsappLink } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
+import { ZoomImage } from '../../components/ZoomImage/ZoomImage';
+import { careFor } from '../../utils/careNotes';
 import './ProductDetail.css';
 
 export function ProductDetail() {
@@ -71,9 +73,10 @@ export function ProductDetail() {
             />
           ) : (
             <div className="gallery-main">
-              <img
+              <ZoomImage
                 src={product.image_url}
                 alt={product.name}
+                priority
                 onError={(e) => { e.target.src = '/placeholders/image-placeholder.svg'; }}
               />
             </div>
@@ -94,6 +97,19 @@ export function ProductDetail() {
           <div className="product-description">
             <h2>About this item</h2>
             <p>{product.description || 'No description yet.'}</p>
+          </div>
+
+          <div className="detail-panels">
+            <details>
+              <summary>Care</summary>
+              <ul>{careFor(product.category_slug).map(t => <li key={t}>{t}</li>)}</ul>
+              <Link to="/care-tips">More care tips</Link>
+            </details>
+            <details>
+              <summary>Delivery and returns</summary>
+              <p>Pay with M-Pesa at checkout. Unused items in their original packaging can be returned within 7 days of delivery.</p>
+              <Link to="/shipping">Delivery details</Link> <Link to="/returns">Returns policy</Link>
+            </details>
           </div>
 
           <ul className="detail-assurance">
