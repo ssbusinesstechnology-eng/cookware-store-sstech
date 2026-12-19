@@ -59,6 +59,12 @@ export function Footer() {
                     </Link>
                   </li>
                   <li>
+                    <Link to="/track">
+                      <Truck size={16} />
+                      <span>Track your order</span>
+                    </Link>
+                  </li>
+                  <li>
                     <Link to="/trade">
                       <Package size={16} />
                       <span>Trade & bulk orders</span>

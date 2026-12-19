@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
 import { ZoomImage } from '../../components/ZoomImage/ZoomImage';
 import { careFor } from '../../utils/careNotes';
+import { CompleteSet } from '../../components/CompleteSet/CompleteSet';
 import { useQuote } from '../../context/QuoteContext';
 import { usePageMeta } from '../../utils/usePageMeta';
 import './ProductDetail.css';
@@ -187,6 +188,8 @@ export function ProductDetail() {
           </a>
         </div>
       </div>
+
+      {!soldOut && <CompleteSet key={product.id} product={product} products={products} />}
 
       {related.length > 0 && (
         <section className="related" aria-labelledby="related-title">

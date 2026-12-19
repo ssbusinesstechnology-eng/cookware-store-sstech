@@ -99,6 +99,15 @@ export async function getOrderPaymentStatus(orderRef) {
   return data?.payment_status ?? null;
 }
 
+/** Ask the server to send an order message (email and SMS). Never blocks checkout. */
+export async function notifyOrder(orderRef, event) {
+  try {
+    await callFunction('notify-order', { orderRef, event });
+  } catch (error) {
+    console.error('Notification not sent:', error);
+  }
+}
+
 /** Validate a Kenyan mobile number such as 0712345678 or +254712345678. */
 export const validatePhoneNumber = (phone) => /^(\+?254|0)[17]\d{8}$/.test(String(phone).replace(/[\s-]/g, ''));
 
@@ -108,6 +117,7 @@ export const formatCurrency = (amount) => `Ksh ${Math.round(amount).toLocaleStri
 export default {
   MpesaService,
   placeOrder,
+  notifyOrder,
   getOrderPaymentStatus,
   validatePhoneNumber,
   formatCurrency,

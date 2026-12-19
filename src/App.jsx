@@ -20,6 +20,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword'
 const ResetPassword = lazy(() => import('./pages/ResetPassword/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const AdminPanel = lazy(() => import('./pages/Adminpanel/AdminPanel').then(m => ({ default: m.AdminPanel })));
 import { AdminGuard } from './components/AdminGuard/AdminGuard';
+const Track = lazy(() => import('./pages/Track/Track').then(m => ({ default: m.Track })));
 const Trade = lazy(() => import('./pages/Trade/Trade').then(m => ({ default: m.Trade })));
 const CareTips = lazy(() => import('./pages/CareTips/CareTips').then(m => ({ default: m.CareTips })));
 const Shipping = lazy(() => import('./pages/Shipping/Shipping').then(m => ({ default: m.Shipping })));
@@ -61,6 +62,7 @@ function App() {
                   <Route path="/register" element={<Register />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/track" element={<Track />} />
                   <Route path="/trade" element={<Trade />} />
                   <Route path="/care-tips" element={<CareTips />} />
                   <Route path="/shipping" element={<Shipping />} />

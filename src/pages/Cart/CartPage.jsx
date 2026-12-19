@@ -2,6 +2,7 @@ import { useCart } from '../../context/CartContext';
 import { useCurrency } from '../../context/CurrencyContext';
 import { Link } from 'react-router-dom';
 import { Trash2, Minus, Plus, ShoppingCart, ArrowLeft } from 'lucide-react';
+import { whatsappLink } from '../../config/business';
 import './CartPage.css';
 
 export function CartPage() {
@@ -84,6 +85,15 @@ export function CartPage() {
             Proceed to Checkout
           </Link>
           
+          <a
+            className="continue-shopping"
+            href={whatsappLink(`Hello Cookware, I would like to order:\n${cart.map(i => `${i.quantity} x ${i.name}`).join('\n')}\nTotal: ${formatPrice(getTotalPrice())}`)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Order on WhatsApp instead
+          </a>
+
           <Link to="/" className="continue-shopping">
             <ArrowLeft size={16} /> Continue Shopping
           </Link>

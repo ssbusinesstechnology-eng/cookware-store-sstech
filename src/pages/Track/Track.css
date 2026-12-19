@@ -1,0 +1,17 @@
+.track-form { display: grid; gap: 0.9rem; max-width: 460px; padding: 1.4rem; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: left; }
+.track-form label { display: block; font-weight: 600; font-size: 14px; color: var(--ink); }
+.track-form input { display: block; width: 100%; margin-top: 0.35rem; padding: 0.7rem 0.85rem; border: 1px solid #d6d3d1; border-radius: 10px; font: 400 16px var(--font-family-primary); box-shadow: none; }
+.track-btn { border: 0; cursor: pointer; justify-content: center; margin-top: 0.25rem; font-size: 16px; }
+.track-btn:disabled { opacity: 0.55; }
+.track-error { margin: 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: #fdecea; color: #8a1c13; font-size: 14px; }
+.track-error a { color: inherit; font-weight: 600; }
+.track-result { max-width: 460px; margin-top: 1.5rem; padding: 1.4rem; border: 1px solid var(--line); border-radius: 16px; background: #fff; text-align: left; }
+.track-result h2 { margin: 0; font: 600 1.5rem var(--font-display); color: var(--pine-deep); }
+.track-meta { margin: 0.25rem 0 1rem; color: var(--muted); font-size: 14px; }
+.track-steps { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+.track-steps li { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 15px; }
+.track-steps li.done, .track-steps li.current { color: var(--ink); font-weight: 600; }
+.track-dot { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid #d6d3d1; color: #fff; }
+.track-steps li.done .track-dot { background: var(--pine); border-color: var(--pine); }
+.track-steps li.current .track-dot { background: var(--brass); border-color: var(--brass); }
+.track-items { margin: 0 0 0.5rem; padding-left: 1.1rem; color: var(--muted); font-size: 14px; }
