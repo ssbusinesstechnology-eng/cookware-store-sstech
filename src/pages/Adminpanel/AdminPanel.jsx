@@ -1,5 +1,6 @@
 import { useProducts } from '../../context/ProductContext';
 import { supabase } from '../../utils/supabaseClient';
+import { AdminLeads } from './AdminLeads';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
@@ -354,6 +355,12 @@ export function AdminPanel() {
               Orders
             </button>
             <button 
+              className={`tab-btn ${activeTab === 'leads' ? 'active' : ''}`}
+              onClick={() => setActiveTab('leads')}
+            >
+              Leads
+            </button>
+            <button 
               className={`tab-btn ${activeTab === 'employees' ? 'active' : ''}`}
               onClick={() => {
                 setActiveTab('employees');
@@ -612,6 +619,8 @@ export function AdminPanel() {
           </section>
         </>
       )}
+
+      {activeTab === 'leads' && <AdminLeads />}
 
       {activeTab === 'orders' && (
         <section className="admin-orders">

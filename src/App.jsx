@@ -5,6 +5,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { ProductProvider } from './context/ProductContext';
 import { CartProvider } from './context/CartContext';
 import { LoyaltyProvider } from './context/LoyaltyContext';
+import { QuoteProvider } from './context/QuoteContext';
 import { CurrencyProvider } from './context/CurrencyContext';
 import { Header } from './components/Header/Header';
 import { Footer } from './components/Footer/Footer';
@@ -19,6 +20,7 @@ const ForgotPassword = lazy(() => import('./pages/ForgotPassword/ForgotPassword'
 const ResetPassword = lazy(() => import('./pages/ResetPassword/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const AdminPanel = lazy(() => import('./pages/Adminpanel/AdminPanel').then(m => ({ default: m.AdminPanel })));
 import { AdminGuard } from './components/AdminGuard/AdminGuard';
+const Trade = lazy(() => import('./pages/Trade/Trade').then(m => ({ default: m.Trade })));
 const CareTips = lazy(() => import('./pages/CareTips/CareTips').then(m => ({ default: m.CareTips })));
 const Shipping = lazy(() => import('./pages/Shipping/Shipping').then(m => ({ default: m.Shipping })));
 const Returns = lazy(() => import('./pages/Returns/Returns').then(m => ({ default: m.Returns })));
@@ -38,6 +40,7 @@ function App() {
       <CurrencyProvider>
         <CartProvider>
           <LoyaltyProvider>
+          <QuoteProvider>
             <BrowserRouter>
             <div className="app">
               <Header />
@@ -58,6 +61,7 @@ function App() {
                   <Route path="/register" element={<Register />} />
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
+                  <Route path="/trade" element={<Trade />} />
                   <Route path="/care-tips" element={<CareTips />} />
                   <Route path="/shipping" element={<Shipping />} />
                   <Route path="/returns" element={<Returns />} />
@@ -75,6 +79,7 @@ function App() {
               <Analytics />
             </div>
           </BrowserRouter>
+        </QuoteProvider>
         </LoyaltyProvider>
       </CartProvider>
     </CurrencyProvider>

@@ -7,6 +7,7 @@ import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
 import { checkIsStaff } from '../../utils/staff';
 import { categories } from '../../utils/categories';
+import { isChristmas } from '../../config/business';
 import './Header.css';
 
 export function Header() {
@@ -99,7 +100,7 @@ export function Header() {
 
   return (
     <>
-    <div className="announce">Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
+    <div className={`announce ${isChristmas() ? 'announce-xmas' : ''}`}>{isChristmas() && <strong>Merry Christmas from Cookware &nbsp;|&nbsp; </strong>}Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
     <header className="header">
       <div className="header-container">
         <div className="header-row">
@@ -222,6 +223,7 @@ export function Header() {
           {categories.map(([slug, label]) => (
             <Link key={slug} to={`/category/${slug}`} className="header-nav-link">{label}</Link>
           ))}
+          <Link to="/trade" className="header-nav-link">Trade</Link>
           <Link to="/offers" className="header-nav-link header-nav-offers">Offers</Link>
         </nav>
       </div>
@@ -274,6 +276,7 @@ export function Header() {
               <Link to="/returns" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Returns</Link>
               <Link to="/warranty" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Warranty</Link>
               <Link to="/faq" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>FAQ</Link>
+              <Link to="/trade" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Trade desk</Link>
               <Link to="/offers" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Offers</Link>
               <Link to="/season-bundling" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Season Bundling</Link>
               <Link to="/loyalty" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Loyalty Program</Link>

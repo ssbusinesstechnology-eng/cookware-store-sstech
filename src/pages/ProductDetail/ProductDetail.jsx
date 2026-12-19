@@ -10,6 +10,7 @@ import { useState, useEffect } from 'react';
 import { ImageGallery } from '../../components/ImageGallery';
 import { ZoomImage } from '../../components/ZoomImage/ZoomImage';
 import { careFor } from '../../utils/careNotes';
+import { useQuote } from '../../context/QuoteContext';
 import { usePageMeta } from '../../utils/usePageMeta';
 import './ProductDetail.css';
 
@@ -18,6 +19,8 @@ export function ProductDetail() {
   const navigate = useNavigate();
   const { products, loading } = useProducts();
   const { addToCart } = useCart();
+  const quote = useQuote();
+  const [addedToQuote, setAddedToQuote] = useState(false);
   const { formatPrice } = useCurrency();
   const [product, setProduct] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -164,6 +167,15 @@ export function ProductDetail() {
               {quantity > 1 ? `Buy now · ${formatPrice(totalPrice)}` : 'Buy now'}
             </button>
           </div>
+
+          <button
+            type="button"
+            className="ask-whatsapp trade-add"
+            onClick={() => { quote.add(product, quantity); setAddedToQuote(true); }}
+          >
+            {addedToQuote ? 'Added to your trade list' : 'Add to trade list'}
+          </button>
+          {addedToQuote && <Link to="/trade" className="trade-open">Open trade list</Link>}
 
           <a
             className="ask-whatsapp"

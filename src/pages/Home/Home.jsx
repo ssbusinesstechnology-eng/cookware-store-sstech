@@ -10,6 +10,7 @@ import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
 import { useParallax } from '../../utils/useParallax';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { isChristmas, christmas } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
@@ -47,6 +48,8 @@ export function Home() {
   useReveal([loading, products.length, tab]);
   useParallax([loading, products.length, tab]);
   usePageMeta({});
+  const xmas = isChristmas();
+  const giftPicks = featured.filter(p => p.image_url).slice(0, 3);
 
   // A photo for the hotels block: prefer a dinner/cutlery product.
   const bulkPhoto = (newestFirst.find(p => p.category_slug === 'plates' && p.image_url)
@@ -66,12 +69,19 @@ export function Home() {
 
   return (
     <div className="home-container">
-      <section className="hero">
+      <section className={`hero ${xmas ? 'hero-xmas' : ''}`}>
+        {xmas && (
+          <div className="snow" aria-hidden="true">
+            {Array.from({ length: 16 }).map((_, i) => <i key={i} style={{ '--x': `${(i * 37) % 100}%`, '--d': `${9 + (i % 5) * 2}s`, '--s': `${-(i * 1.3)}s`, '--z': `${3 + (i % 3) * 2}px` }} />)}
+          </div>
+        )}
         <div className="hero-copy">
-          <p className="hero-kicker">Kamukunji Gateway Mall, Nairobi</p>
-          <h1>Beautiful kitchenware for homes and hotels</h1>
+          <p className="hero-kicker">{xmas ? 'Merry Christmas from Kamukunji Gateway Mall, Nairobi' : 'Kamukunji Gateway Mall, Nairobi'}</p>
+          <h1>{xmas ? 'Set a Christmas table worth gathering around' : 'Beautiful kitchenware for homes and hotels'}</h1>
           <p className="hero-lede">
-            Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Pay with M{'\u2011'}Pesa.
+            {xmas
+              ? 'Tea sets, dinner sets and cutlery for the table, and gifts that will be used long after the holidays. Pay with M\u2011Pesa.'
+              : 'Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Pay with M\u2011Pesa.'}
           </p>
           <div className="hero-actions">
             <a href="#shop" className="btn-solid">Shop now</a>
@@ -82,6 +92,30 @@ export function Home() {
           <HeroSlider products={heroProducts} />
         </div>
       </section>
+
+      {xmas && giftPicks.length > 0 && (
+        <section className="gifting reveal" aria-labelledby="gift-title">
+          <div className="gifting-copy">
+            <p className="hero-kicker">Christmas gifting</p>
+            <h2 id="gift-title">Gifts for the table, the kitchen and the host</h2>
+            <p>Tell us your budget and who it is for, and we will suggest a set and keep it ready for collection or delivery.</p>
+            <a className="btn-solid btn-berry" href={whatsappLink(christmas.giftMessage)} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={18} /> Help me choose a gift
+            </a>
+          </div>
+          <ul className="gifting-picks">
+            {giftPicks.map(p => (
+              <li key={p.id}>
+                <Link to={`/product/${p.id}`}>
+                  <img src={p.image_url} alt={p.name} loading="lazy" decoding="async" />
+                  <span>{p.name}</span>
+                  <em>{formatPrice(p.price)}</em>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="marquee" aria-hidden="true">
         <div className="marquee-track">
@@ -155,10 +189,13 @@ export function Home() {
         <div className="split-copy">
           <p className="hero-kicker">For hotels, restaurants and caterers</p>
           <h2 id="bulk-title">Buying in bulk?</h2>
-          <p>Tell us what you need and how many. We will send you a quote for your business.</p>
-          <a className="btn-solid btn-solid-dark" href={whatsappLink(BULK_MESSAGE)} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={18} /> Ask for a bulk quote
-          </a>
+          <p>List what you need and how many. We will send you one price for the whole order.</p>
+          <div className="hero-actions">
+            <Link className="btn-solid btn-solid-dark" to="/trade">Open the trade desk</Link>
+            <a className="btn-ghost" href={whatsappLink(BULK_MESSAGE)} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={18} /> WhatsApp us
+            </a>
+          </div>
         </div>
       </section>
 

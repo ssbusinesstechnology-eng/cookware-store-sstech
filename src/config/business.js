@@ -12,3 +12,10 @@ export const business = {
 
 export const whatsappLink = (text) =>
   `https://wa.me/${business.whatsappNumber}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+// Seasonal theme. Turns itself off after the end date, no edit needed.
+export const christmas = {
+  until: new Date('2027-01-06T23:59:59+03:00'),
+  giftMessage: 'Hello Cookware, I would like help choosing a Christmas gift set.',
+};
+export const isChristmas = () => Date.now() <= christmas.until.getTime();
