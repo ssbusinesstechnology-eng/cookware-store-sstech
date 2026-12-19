@@ -9,6 +9,7 @@ import { categories } from '../../utils/categories';
 import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
 import { useParallax } from '../../utils/useParallax';
+import { usePageMeta } from '../../utils/usePageMeta';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
@@ -45,6 +46,7 @@ export function Home() {
 
   useReveal([loading, products.length, tab]);
   useParallax([loading, products.length, tab]);
+  usePageMeta({});
 
   // A photo for the hotels block: prefer a dinner/cutlery product.
   const bulkPhoto = (newestFirst.find(p => p.category_slug === 'plates' && p.image_url)

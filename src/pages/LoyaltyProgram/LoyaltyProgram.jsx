@@ -8,10 +8,10 @@ export function LoyaltyProgram() {
   const pointsToNextTier = getPointsToNextTier();
 
   const tiers = [
-    { level: 'bronze', name: 'Bronze Member', color: '#CD7F32', points: '0 - 999', icon: '🥉' },
-    { level: 'silver', name: 'Silver Member', color: '#C0C0C0', points: '1000 - 2999', icon: '🥈' },
-    { level: 'gold', name: 'Gold Member', color: '#FFD700', points: '3000 - 4999', icon: '🥇' },
-    { level: 'platinum', name: 'Platinum Member', color: '#E5E4E2', points: '5000+', icon: '👑' },
+    { level: 'bronze', name: 'Bronze Member', color: '#CD7F32', points: '0 - 999', icon: '' },
+    { level: 'silver', name: 'Silver Member', color: '#C0C0C0', points: '1000 - 2999', icon: '' },
+    { level: 'gold', name: 'Gold Member', color: '#FFD700', points: '3000 - 4999', icon: '' },
+    { level: 'platinum', name: 'Platinum Member', color: '#E5E4E2', points: '5000+', icon: '' },
   ];
 
   return (
@@ -30,10 +30,10 @@ export function LoyaltyProgram() {
               {tierBenefits.name}
             </div>
             <div className="tier-icon">
-              {loyaltyData.tier === 'bronze' && '🥉'}
-              {loyaltyData.tier === 'silver' && '🥈'}
-              {loyaltyData.tier === 'gold' && '🥇'}
-              {loyaltyData.tier === 'platinum' && '👑'}
+              {loyaltyData.tier === 'bronze' && ''}
+              {loyaltyData.tier === 'silver' && ''}
+              {loyaltyData.tier === 'gold' && ''}
+              {loyaltyData.tier === 'platinum' && ''}
             </div>
           </div>
           <div className="loyalty-stats">

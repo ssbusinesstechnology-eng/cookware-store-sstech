@@ -73,27 +73,21 @@ export const PWAInstall = () => {
     <div className="pwa-install-container">
       <div className="pwa-install-card">
         <button className="pwa-close-btn" onClick={handleDismiss}>×</button>
-        <h3>Install Cookware Store App</h3>
-        <p>Get quick access to our store right from your home screen!</p>
+        <h3>Add Cookware to your home screen</h3>
+        <p>Open the shop in one tap, full screen, like an app.</p>
         <div className="pwa-benefits">
           <div className="benefit-item">
-            <span className="icon">⚡</span>
-            <span>Fast access</span>
+            <span>One tap from your home screen</span>
           </div>
-          <div className="benefit-item">
-            <span className="icon">📦</span>
-            <span>Works offline</span>
-          </div>
-          <div className="benefit-item">
-            <span className="icon">🔔</span>
-            <span>Push notifications</span>
+                    <div className="benefit-item">
+            <span>Opens full screen, no browser bars</span>
           </div>
         </div>
         <button className="pwa-install-btn" onClick={handleInstallClick}>
-          Install Now
+          Add to home screen
         </button>
         <button className="pwa-cancel-btn" onClick={handleDismiss}>
-          Maybe Later
+          Not now
         </button>
       </div>
     </div>
