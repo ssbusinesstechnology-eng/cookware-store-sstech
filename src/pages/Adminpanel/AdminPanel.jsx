@@ -1,6 +1,7 @@
 import { useProducts } from '../../context/ProductContext';
 import { supabase } from '../../utils/supabaseClient';
 import { AdminLeads } from './AdminLeads';
+import { notifyOrder } from '../../utils/paymentService';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogOut, Trash2, Upload, ClipboardList, CheckCircle, Package } from 'lucide-react';
@@ -91,7 +92,9 @@ export function AdminPanel() {
     if (error) {
       setMessage({ type: 'error', text: `Could not update the order: ${error.message}` });
     } else {
-      setMessage({ type: 'success', text: `Order status updated to ${status}` });
+      const ref = allOrders.find(o => o.id === orderId)?.order_ref;
+      if (ref) notifyOrder(ref, status);
+      setMessage({ type: 'success', text: `Order status updated to ${status}. The customer is being notified.` });
       loadAllOrders();
     }
   };

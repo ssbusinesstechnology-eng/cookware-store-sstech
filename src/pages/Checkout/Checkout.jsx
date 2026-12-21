@@ -5,6 +5,7 @@ import { Smartphone, Loader } from 'lucide-react';
 import {
   MpesaService,
   placeOrder,
+  notifyOrder,
   getOrderPaymentStatus,
   validatePhoneNumber,
   formatCurrency,
@@ -128,6 +129,7 @@ export function Checkout() {
         });
         current = { orderRef: created.orderRef, total: created.total };
         setOrder(current);
+        notifyOrder(created.orderRef, 'placed');
         if (Math.round(created.total) !== Math.round(cartTotal)) {
           setMessage({
             type: 'info',

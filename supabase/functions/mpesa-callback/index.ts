@@ -3,6 +3,7 @@
 // only accepted for a transaction we started ourselves.
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { serviceClient } from '../_shared/common.ts';
+import { notifyOrder } from '../_shared/notify.ts';
 
 // Safaricom wants HTTP 200 with this body whatever happens.
 const ack = () =>
@@ -77,7 +78,10 @@ serve(async (req) => {
           p_amount: paidAmount,
         });
         if (error) console.error('confirm_order_payment failed:', error);
-        else console.log('confirm_order_payment:', tx.order_id, data);
+        else {
+          console.log('confirm_order_payment:', tx.order_id, data);
+          try { await notifyOrder(db, tx.order_id, 'paid'); } catch (e) { console.error('notify failed:', e); }
+        }
       } else {
         const { error } = await db.rpc('fail_order_payment', {
           p_order_ref: tx.order_id,

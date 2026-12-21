@@ -276,6 +276,7 @@ export function Header() {
               <Link to="/returns" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Returns</Link>
               <Link to="/warranty" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Warranty</Link>
               <Link to="/faq" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>FAQ</Link>
+              <Link to="/track" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Track order</Link>
               <Link to="/trade" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Trade desk</Link>
               <Link to="/offers" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Offers</Link>
               <Link to="/season-bundling" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Season Bundling</Link>
