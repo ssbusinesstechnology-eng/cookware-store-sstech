@@ -10,6 +10,7 @@ import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
 import { useParallax } from '../../utils/useParallax';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { ChristmasStory } from '../../components/ChristmasStory/ChristmasStory';
 import { isChristmas, christmas } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
@@ -102,6 +103,8 @@ export function Home() {
           <HeroSlider products={heroProducts} />
         </div>
       </section>
+
+      {xmas && <ChristmasStory products={products} />}
 
       {xmas && giftPicks.length > 0 && (
         <section className="gifting reveal" aria-labelledby="gift-title">
