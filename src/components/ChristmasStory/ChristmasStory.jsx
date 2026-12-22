@@ -116,10 +116,9 @@ export function ChristmasStory({ products }) {
         </div>
 
         {/* Words, one set per act */}
-        <div className="xs-copy xs-copy-1"><p>Christmas at Cookware</p><h2 id="xs-title">Everything for the Christmas table, wrapped and ready</h2></div>
-        <div className="xs-copy xs-copy-2"><p>Gifts that get used</p><h2>Tea sets, dinner sets and cutlery chosen to be given</h2></div>
+        <div className="xs-copy xs-copy-1"><h2 id="xs-title">Everything for the Christmas table, wrapped and ready</h2></div>
+        <div className="xs-copy xs-copy-2"><h2>Tea sets, dinner sets and cutlery chosen to be given</h2></div>
         <div className="xs-copy xs-copy-3">
-          <p>Set the table. Pay with M-Pesa.</p>
           <h2>Make this Christmas the one everyone gathers for</h2>
           <div className="xs-actions">
             <Link className="btn-solid xs-btn" to="/#shop">Shop the gifts</Link>

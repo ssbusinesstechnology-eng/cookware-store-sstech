@@ -4,7 +4,7 @@ import { ProductCard } from '../../components/ProductCard/ProductCard';
 import { ProductCardSkeleton } from '../../components/ProductCard/ProductCardSkeleton';
 import { HeroSlider } from '../../components/HeroSlider/HeroSlider';
 import { Link } from 'react-router-dom';
-import { Smartphone, Truck, RefreshCw, ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { categories } from '../../utils/categories';
 import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
@@ -87,17 +87,21 @@ export function Home() {
           </div>
         )}
         <div className="hero-copy">
-          <p className="hero-kicker">{xmas ? 'Merry Christmas from Kamukunji Gateway Mall, Nairobi' : 'Kamukunji Gateway Mall, Nairobi'}</p>
           <h1>{xmas ? 'Set a Christmas table worth gathering around' : 'Beautiful kitchenware for homes and hotels'}</h1>
           <p className="hero-lede">
             {xmas
-              ? 'Tea sets, dinner sets and cutlery for the table, and gifts that will be used long after the holidays. Pay with M\u2011Pesa.'
-              : 'Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Pay with M\u2011Pesa.'}
+              ? 'Tea sets, dinner sets and cutlery for the table, and gifts that will be used long after the holidays. Visit us at Kamukunji Gateway Mall, Nairobi.'
+              : 'Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Visit us at Kamukunji Gateway Mall, Nairobi.'}
           </p>
           <div className="hero-actions">
             <a href="#shop" className="btn-solid">Shop now</a>
             <Link to="/offers" className="btn-ghost">See offers</Link>
           </div>
+          <dl className="hero-assure">
+            <div><dt>Pay with M{'\u2011'}Pesa</dt><dd>A prompt goes to your phone</dd></div>
+            <div><dt>Free delivery</dt><dd>On every order</dd></div>
+            <div><dt>7-day returns</dt><dd>If something isn't right</dd></div>
+          </dl>
         </div>
         <div className="hero-media" data-depth="-0.08">
           <HeroSlider products={heroProducts} />
@@ -109,7 +113,6 @@ export function Home() {
       {xmas && giftPicks.length > 0 && (
         <section className="gifting reveal" aria-labelledby="gift-title">
           <div className="gifting-copy">
-            <p className="hero-kicker">Christmas gifting</p>
             <h2 id="gift-title">Gifts for the table, the kitchen and the host</h2>
             <p>Tell us your budget and who it is for, and we will suggest a set and keep it ready for collection or delivery.</p>
             <a className="btn-solid btn-berry" href={whatsappLink(christmas.giftMessage)} target="_blank" rel="noopener noreferrer">
@@ -130,35 +133,20 @@ export function Home() {
         </section>
       )}
 
-      <div className="marquee" aria-hidden="true">
-        <div className="marquee-track">
-          {[0, 1].map(n => (
-            <ul key={n}>
-              {categories.map(([slug, label]) => <li key={slug}>{label}</li>)}
-            </ul>
+      {!loading && categoryTiles.filter(t => t.image).length >= 3 && (
+        <nav className="cat-grid reveal" aria-label="Shop by category">
+          {categoryTiles.filter(t => t.image).slice(0, 4).map(t => (
+            <Link key={t.slug} to={`/category/${t.slug}`} className="cat-tile">
+              <img src={t.image} alt="" loading="lazy" decoding="async" />
+              <span>{t.label}</span>
+            </Link>
           ))}
-        </div>
-      </div>
-
-      <section className="trust-section reveal" aria-label="Why shop with us">
-        <div className="trust-item">
-          <Smartphone size={22} />
-          <div><h3>Pay with M{'\u2011'}Pesa</h3><p>A prompt goes to your phone</p></div>
-        </div>
-        <div className="trust-item">
-          <Truck size={22} />
-          <div><h3>Free delivery</h3><p>On every order</p></div>
-        </div>
-        <div className="trust-item">
-          <RefreshCw size={22} />
-          <div><h3>7-day returns</h3><p>If something isn't right</p></div>
-        </div>
-      </section>
+        </nav>
+      )}
 
       <section className="home-section reveal" id="shop" aria-labelledby="shelf-title">
         <div className="section-head shelf-head">
           <h2 id="shelf-title">What's on our shelf</h2>
-          <p>Pick a category to see what is in stock.</p>
         </div>
 
         {loading ? skeletons : products.length === 0 ? (
@@ -200,8 +188,7 @@ export function Home() {
       <section className="split-feature reveal" aria-labelledby="bulk-title">
         {bulkPhoto && <img src={bulkPhoto} alt="" loading="lazy" />}
         <div className="split-copy">
-          <p className="hero-kicker">For hotels, restaurants and caterers</p>
-          <h2 id="bulk-title">Buying in bulk?</h2>
+          <h2 id="bulk-title">Hotel, restaurant or caterer? Buy in bulk.</h2>
           <p>List what you need and how many. We will send you one price for the whole order.</p>
           <div className="hero-actions">
             <Link className="btn-solid btn-solid-dark" to="/trade">Open the trade desk</Link>
@@ -230,11 +217,8 @@ export function Home() {
       )}
 
       <Link to="/loyalty" className="loyalty-strip">
-        <div>
-          <h2>Earn points on every order</h2>
-          <p>See how the loyalty program works</p>
-        </div>
-        <ArrowRight size={22} />
+        <h2>Earn points on every order</h2>
+        <span>See how it works <ArrowRight size={18} /></span>
       </Link>
     </div>
   );
