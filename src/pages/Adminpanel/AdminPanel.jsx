@@ -85,6 +85,11 @@ export function AdminPanel() {
   };
 
   const updateOrderStatus = async (orderId, status) => {
+    const target = allOrders.find(o => o.id === orderId);
+    if (['processing', 'shipped', 'delivered'].includes(status) && target && target.payment_status !== 'paid') {
+      const ok = window.confirm(`This order is not paid (payment: ${target.payment_status}). Mark it as ${status} anyway?`);
+      if (!ok) return;
+    }
     const { error } = await supabase
       .from('orders')
       .update({ status })
