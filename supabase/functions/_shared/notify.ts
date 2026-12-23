@@ -24,16 +24,16 @@ function customerText(event: NotifyEvent, o: { name: string; ref: string; total:
     case 'shipped':
       return { subject: `Your order ${o.ref} is on the way`, body: `Hi ${first}, your order ${o.ref} is on its way to you. Track it: ${track}` };
     case 'delivered':
-      return { subject: `Your order ${o.ref} was delivered`, body: `Hi ${first}, your order ${o.ref} has been delivered. Thank you for shopping with Cookware. Questions? Reply on WhatsApp +254 708 542 589.` };
+      return { subject: `Your order ${o.ref} was delivered`, body: `Hi ${first}, your order ${o.ref} has been delivered. Thank you for shopping with Advenco Kitchenware. Questions? Call or WhatsApp 0726 380 266.` };
     case 'cancelled':
-      return { subject: `Your order ${o.ref} was cancelled`, body: `Hi ${first}, your order ${o.ref} was cancelled. If you did not expect this, call or WhatsApp +254 708 542 589.` };
+      return { subject: `Your order ${o.ref} was cancelled`, body: `Hi ${first}, your order ${o.ref} was cancelled. If you did not expect this, call or WhatsApp 0726 380 266.` };
   }
 }
 
 async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
   const key = Deno.env.get('RESEND_API_KEY');
   if (!key || !to) return false;
-  const from = Deno.env.get('NOTIFY_FROM_EMAIL') ?? 'Cookware <onboarding@resend.dev>';
+  const from = Deno.env.get('NOTIFY_FROM_EMAIL') ?? 'Advenco Kitchenware <onboarding@resend.dev>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

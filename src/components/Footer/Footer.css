@@ -9,7 +9,7 @@
 .footer-section a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .footer-section svg { flex: none; color: #d4a24c; }
 .footer-logo { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0; background: transparent; color: #fff; font: 700 1.2rem var(--font-display); text-decoration: none; }
-.footer-logo-img { height: 32px; width: auto; }
+.footer-logo-img { height: auto; width: 180px; max-width: 100%; }
 .footer .tagline { margin: 1rem 0 0.75rem; max-width: 32ch; color: #fff; font: 500 1.2rem/1.3 var(--font-display); }
 .footer .address { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0; color: #d6d3d1; font-size: 14px; line-height: 1.5; }
 .footer .address svg { margin-top: 3px; flex: none; }
@@ -28,3 +28,15 @@
 @media (min-width: 1024px) { .footer-content { grid-template-columns: 1.3fr 1fr 1fr 1.2fr; gap: 3rem; } }
 
 .footer-logo span { display: none; }
+
+/* Till card hangs from the top-right corner on wide screens, sits under the columns on small ones */
+.footer { position: relative; }
+.footer-till { display: flex; justify-content: flex-start; margin-top: 1.5rem; }
+@media (min-width: 1024px) {
+  .footer-till { position: absolute; top: 0; right: max(1.5rem, calc((100vw - 1200px) / 2 + 1.5rem)); margin: 0; }
+  .footer-main { padding-top: 3.5rem; }
+}
+@media (min-width: 1024px) {
+  /* leave the corner free for the hanging till card */
+  .footer-content > .footer-section:last-child { padding-top: 8.25rem; }
+}

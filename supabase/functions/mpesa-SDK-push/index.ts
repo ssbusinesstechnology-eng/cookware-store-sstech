@@ -109,14 +109,16 @@ serve(async (req) => {
         BusinessShortCode: shortcode,
         Password: password,
         Timestamp: timestamp,
-        TransactionType: 'CustomerPayBillOnline',
+        TransactionType: Deno.env.get('MPESA_TRANSACTION_TYPE') || 'CustomerPayBillOnline',
         Amount: amount,
         PartyA: phone,
         PartyB: shortcode,
         PhoneNumber: phone,
         CallBackURL: callbackUrl,
-        AccountReference: order.order_ref,
-        TransactionDesc: `Order ${order.order_ref}`,
+        // Safaricom limits these to 12 and 13 characters. Payments are matched by
+        // CheckoutRequestID, so the order ref is not needed here.
+        AccountReference: Deno.env.get('MPESA_ACCOUNT_REFERENCE') || 'Kitchenwish',
+        TransactionDesc: Deno.env.get('MPESA_TRANSACTION_DESC') || 'Order payment',
       }),
     });
     const pushText = await pushRes.text();

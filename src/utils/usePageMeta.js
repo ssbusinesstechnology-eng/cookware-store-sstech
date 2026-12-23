@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
-const SITE = 'Cookware';
-const DEFAULT_TITLE = 'Cookware | Kitchenware, hotel supplies and decor in Nairobi';
+const SITE = 'Advenco Kitchenware';
+const DEFAULT_TITLE = 'Advenco Kitchenware | Hotel supplies, kitchenware and decor in Nairobi';
 
 function setMeta(selector, attr, value) {
   const el = document.head.querySelector(selector);

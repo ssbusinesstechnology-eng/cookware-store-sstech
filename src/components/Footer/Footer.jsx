@@ -5,6 +5,7 @@ import {
   , Package
 } from 'lucide-react';
 import { business, whatsappLink } from '../../config/business';
+import { TillTag } from '../TillTag/TillTag';
 import './Footer.css';
 
 export function Footer() {
@@ -22,12 +23,11 @@ export function Footer() {
               <div className="footer-section brand-section">
                 <Link to="/" className="footer-logo">
                   <img 
-                    src="/Image/cookware-logo.svg" 
-                    alt="Cookware" 
+                    src="/Image/advenco-logo-white.png" 
+                    alt="Advenco Kitchenware" 
                     className="footer-logo-img"
                     onError={(e) => e.src = '/placeholders/logo-placeholder.svg'}
                   />
-                  <span>Cookware</span>
                 </Link>
                 <p className="tagline">{business.tagline}</p>
                 <p className="address">
@@ -118,7 +118,7 @@ export function Footer() {
                   </li>
                   <li>
                     <MessageCircle size={16} />
-                    <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp: 0708542589</a>
+                    <a href={whatsappLink()} target="_blank" rel="noopener noreferrer">WhatsApp: {business.phoneDisplay}</a>
                   </li>
                   <li>
                     <MapPin size={16} />
@@ -127,13 +127,16 @@ export function Footer() {
                 </ul>
               </div>
             </div>
+            <div className="footer-till">
+              <TillTag variant="hanging" />
+            </div>
           </div>
         </div>
 
         {/* Bottom Bar with Policy Links */}
         <div className="footer-bottom">
           <div className="container">
-            <p>&copy; 2026 Cookware. Kitchenware. Hotel Supplies. Decor. All rights reserved.</p>
+            <p>&copy; 2026 Advenco Kitchenware. Hotel supplies, kitchenware and decor. All rights reserved.</p>
             <div className="footer-links">
               <Link to="/returns">Returns</Link>
             </div>
@@ -143,7 +146,7 @@ export function Footer() {
 
       {/* WhatsApp Float Button */}
       <a 
-        href={whatsappLink('Hello Cookware, I need help choosing kitchenware')}
+        href={whatsappLink('Hello Advenco Kitchenware, I need help choosing kitchenware')}
         target="_blank" 
         rel="noopener noreferrer" 
         className="whatsapp-float"

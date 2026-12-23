@@ -180,7 +180,7 @@ export function ProductDetail() {
 
           <a
             className="ask-whatsapp"
-            href={whatsappLink(`Hello Cookware, I would like to ask about: ${product.name}`)}
+            href={whatsappLink(`Hello Advenco Kitchenware, I would like to ask about: ${product.name}`)}
             target="_blank"
             rel="noopener noreferrer"
           >

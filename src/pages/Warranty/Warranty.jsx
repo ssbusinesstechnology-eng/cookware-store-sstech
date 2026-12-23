@@ -32,7 +32,7 @@ export function Warranty() {
       <div className="support-contact">
         <h3>Need Support?</h3>
         <p>Call us: <a href="tel:+254726380266">0726 380 266</a></p>
-        <p>Email: <a href="mailto:cookwarekitchenwish@gmail.com">cookwarekitchenwish@gmail.com</a></p>
+        <p>Email: <a href="mailto:kitchenwishhouseholds@gmail.com">kitchenwishhouseholds@gmail.com</a></p>
       </div>
     </div>
   );

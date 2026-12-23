@@ -7,7 +7,7 @@ import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
 import { checkIsStaff } from '../../utils/staff';
 import { categories } from '../../utils/categories';
-import { isChristmas } from '../../config/business';
+import { isChristmas, whatsappLink } from '../../config/business';
 import './Header.css';
 
 export function Header() {
@@ -100,7 +100,7 @@ export function Header() {
 
   return (
     <>
-    <div className={`announce ${isChristmas() ? 'announce-xmas' : ''}`}>{isChristmas() && <strong>Merry Christmas from Cookware &nbsp;|&nbsp; </strong>}Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
+    <div className={`announce ${isChristmas() ? 'announce-xmas' : ''}`}>{isChristmas() && <strong>Merry Christmas from Advenco Kitchenware &nbsp;|&nbsp; </strong>}Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
     <header className="header">
       <div className="header-container">
         <div className="header-row">
@@ -117,8 +117,8 @@ export function Header() {
 
             <Link to="/" className="logo">
               <img
-                src="/Image/cookware-logo.svg"
-                alt="Cookware"
+                src="/Image/advenco-logo.png"
+                alt="Advenco Kitchenware"
                 className="logo-image"
               />
             </Link>
@@ -282,7 +282,7 @@ export function Header() {
               <Link to="/season-bundling" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Season Bundling</Link>
               <Link to="/loyalty" className="mobile-menu-item" onClick={() => setIsMobileMenuOpen(false)}>Loyalty Program</Link>
               <a
-                href="https://wa.me/254708542589?text=Hello%20Cookware,%20I%20need%20help%20choosing%20kitchenware"
+                href={whatsappLink('Hello Advenco Kitchenware, I need help choosing kitchenware')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mobile-menu-item"
