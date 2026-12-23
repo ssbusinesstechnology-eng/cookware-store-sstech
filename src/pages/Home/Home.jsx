@@ -15,7 +15,7 @@ import { isChristmas, christmas } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
-const BULK_MESSAGE = 'Hello Cookware, I am interested in a bulk quote for my hotel, restaurant or business.';
+const BULK_MESSAGE = 'Hello Advenco Kitchenware, I am interested in a bulk quote for my hotel, restaurant or business.';
 
 const LIGHT_POINTS = Array.from({ length: 19 }, (_, n) => [Math.round(n * (1200 / 18)), Math.round(14 + 12 * Math.sin(n * 0.9))]);
 

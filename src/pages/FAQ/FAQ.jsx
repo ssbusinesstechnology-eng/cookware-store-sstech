@@ -6,7 +6,7 @@ export function FAQ() {
   const faqs = [
     {
       q: "How do I place an order?",
-      a: "Call us at 0726 380 266 or WhatsApp us at 0708542589, or visit our shop at Kamukunji Gateway Mall 2nd Floor Shop 24."
+      a: "Call or WhatsApp us on 0726 380 266, or visit our shop at Kamukunji Gateway Mall 2nd Floor Shop 24."
     },
     {
       q: "Do you deliver outside Nairobi?",
@@ -44,10 +44,10 @@ export function FAQ() {
           <a href="tel:+254726380266" className="contact-btn">
             <Phone size={20} /> Call 0726 380 266
           </a>
-          <a href="https://wa.me/254708542589" className="contact-btn">
+          <a href="https://wa.me/254726380266" className="contact-btn">
             <MessageCircle size={20} /> WhatsApp Us
           </a>
-          <a href="mailto:cookwarekitchenwish@gmail.com" className="contact-btn">
+          <a href="mailto:kitchenwishhouseholds@gmail.com" className="contact-btn">
             <Mail size={20} /> Email Us
           </a>
         </div>

@@ -1,0 +1,139 @@
+/* ============================================
+   BUTTON SYSTEM
+   Loaded last so one set of rules gives every main button the same
+   size, press feedback, focus ring, disabled and busy states.
+   Colours stay with each page's own CSS.
+   ============================================ */
+
+:root {
+  --btn-radius: 999px;
+  --btn-h: 48px;
+  --btn-ring: 0 0 0 3px rgba(22, 101, 52, 0.28);
+  --btn-lift: 0 6px 16px rgba(20, 83, 45, 0.22);
+}
+
+/* Shared behaviour for the pill buttons used in the shop flow */
+.btn-solid, .btn-ghost,
+.btn-primary, .btn-secondary,
+.add-to-cart-btn, .pay-now-btn,
+.checkout-btn, .shop-btn,
+.product-add {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease,
+    box-shadow .18s ease, transform .12s ease, opacity .18s ease;
+}
+
+/* Same size on every page (cart and checkout buttons were 50px, others 48px) */
+.btn-solid, .btn-ghost,
+.btn-primary, .btn-secondary,
+.add-to-cart-btn, .pay-now-btn,
+.checkout-btn, .shop-btn {
+  min-height: var(--btn-h);
+  border-radius: var(--btn-radius);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+  box-sizing: border-box;
+}
+
+/* The checkout form's .btn-primary also matched the old gradient rule in index.css */
+button.btn-primary, a.btn-primary { background-image: none; box-shadow: none; }
+.btn-primary { transform: none; }
+
+/* Hover: a small lift, only on devices that can hover */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn-solid:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .pay-now-btn:hover:not(:disabled),
+  .checkout-btn:hover,
+  .shop-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--btn-lift);
+  }
+  .btn-ghost:hover:not(:disabled),
+  .btn-secondary:hover:not(:disabled),
+  .add-to-cart-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .product-add:hover:not(:disabled) { transform: scale(1.06); }
+}
+
+/* Pressed: settles back down so a tap always feels registered */
+.btn-solid:active:not(:disabled), .btn-ghost:active:not(:disabled),
+.btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled),
+.add-to-cart-btn:active:not(:disabled), .pay-now-btn:active:not(:disabled),
+.checkout-btn:active, .shop-btn:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  opacity: 1;
+}
+.product-add:active:not(:disabled) { transform: scale(0.92); }
+
+/* Keyboard focus: one ring everywhere, never removed */
+.btn-solid:focus-visible, .btn-ghost:focus-visible,
+.btn-primary:focus-visible, .btn-secondary:focus-visible,
+.add-to-cart-btn:focus-visible, .pay-now-btn:focus-visible,
+.checkout-btn:focus-visible, .shop-btn:focus-visible,
+.product-add:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+  box-shadow: var(--btn-ring);
+}
+.hero:not(.hero-xmas) .btn-solid:focus-visible,
+.hero:not(.hero-xmas) .btn-ghost:focus-visible,
+.split-feature .btn-solid:focus-visible,
+.split-feature .btn-ghost:focus-visible {
+  outline-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* Disabled: clearly off, no hover or press movement */
+.btn-solid:disabled, .btn-ghost:disabled,
+.btn-primary:disabled, .btn-secondary:disabled,
+.add-to-cart-btn:disabled, .pay-now-btn:disabled,
+.product-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Busy: add aria-busy="true" or .is-busy to show a spinner and block repeat taps */
+.btn-primary[aria-busy="true"], .pay-now-btn[aria-busy="true"],
+.add-to-cart-btn[aria-busy="true"], .btn-primary.is-busy {
+  position: relative;
+  pointer-events: none;
+}
+.is-busy::after, [aria-busy="true"].btn-primary::after {
+  content: '';
+  width: 16px; height: 16px;
+  margin-left: 0.6rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: btn-spin .7s linear infinite;
+}
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* Added to cart: the round + button confirms with a check-style colour change */
+.product-add.is-added { transform: scale(1); }
+
+/* Small screens: full-width actions are easier to hit; keep 44px+ targets */
+@media (max-width: 480px) {
+  .checkout-btn, .shop-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-solid, .btn-ghost, .btn-primary, .btn-secondary,
+  .add-to-cart-btn, .pay-now-btn, .checkout-btn, .shop-btn, .product-add {
+    transition: background-color .01s, color .01s;
+  }
+  .btn-solid:hover, .btn-ghost:hover, .btn-primary:hover, .btn-secondary:hover,
+  .add-to-cart-btn:hover, .pay-now-btn:hover, .checkout-btn:hover, .shop-btn:hover,
+  .btn-solid:active, .btn-ghost:active, .btn-primary:active, .btn-secondary:active,
+  .add-to-cart-btn:active, .pay-now-btn:active, .checkout-btn:active, .shop-btn:active,
+  .product-add:hover, .product-add:active { transform: none; }
+  .is-busy::after, [aria-busy="true"].btn-primary::after { animation-duration: 1.6s; }
+}

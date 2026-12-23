@@ -1,0 +1,108 @@
+.till { position: relative; display: inline-block; }
+.till-card {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  width: 220px;
+  padding: 1rem 1.1rem 0.9rem;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #1f9d4d 0%, #14753a 100%);
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.till-card:hover { box-shadow: 0 14px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.till-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.till-brand { font: 700 15px var(--font-family-primary); letter-spacing: 0.01em; }
+.till-kind { font: 500 12px var(--font-family-primary); opacity: 0.9; }
+.till-digits { display: flex; gap: 4px; margin: 0.2rem 0 0.1rem; }
+.till-digits span {
+  display: grid; place-items: center;
+  width: 24px; height: 32px;
+  border-radius: 6px;
+  background: #fff;
+  color: #14532d;
+  font: 700 18px var(--font-num, var(--font-family-primary));
+  font-variant-numeric: tabular-nums;
+}
+.till-name { font: 600 13px var(--font-family-primary); }
+
+/* Hanging version: cord + punched hole, swings once when it first appears */
+.till-hanging { padding-top: 38px; transform-origin: 50% 0; }
+.till-cord {
+  position: absolute; top: 0; left: 50%;
+  width: 2px; height: 42px;
+  margin-left: -1px;
+  background: linear-gradient(#a8a29e, #d6d3d1);
+}
+.till-cord::after {
+  content: ''; position: absolute; bottom: -3px; left: -4px;
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #f5f5f4; border: 2px solid #a8a29e;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .till-hanging { animation: till-swing 2.4s ease-out 0.4s 1 both; }
+  .till-hanging:hover { animation: till-swing-small 1.4s ease-in-out 1; }
+}
+@keyframes till-swing {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(5deg); }
+  40% { transform: rotate(-3.5deg); }
+  62% { transform: rotate(2deg); }
+  82% { transform: rotate(-1deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes till-swing-small {
+  0%, 100% { transform: rotate(0); }
+  30% { transform: rotate(2.5deg); }
+  65% { transform: rotate(-1.5deg); }
+}
+
+/* Inline version for checkout */
+.till-inline .till-card { width: 100%; max-width: 320px; box-shadow: 0 4px 12px rgba(20, 83, 45, 0.25); }
+
+/* Dialog */
+.till-backdrop {
+  position: fixed; inset: 0; z-index: 1200;
+  display: grid; place-items: center;
+  padding: 1rem;
+  background: rgba(28, 25, 23, 0.55);
+}
+.till-dialog {
+  position: relative;
+  width: min(380px, 100%);
+  padding: 1.6rem 1.4rem 1.3rem;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+.till-dialog h2 { margin: 0 0 0.2rem; font: 600 24px var(--font-display); }
+.till-close {
+  position: absolute; top: 8px; right: 8px;
+  display: grid; place-items: center;
+  width: 40px; height: 40px;
+  border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.till-close:hover { background: #f5f5f4; }
+.till-kind-lg { margin: 0; color: #57534e; font-size: 14px; }
+.till-number { margin: 0.8rem 0 0.1rem; font: 700 40px var(--font-num, var(--font-family-primary)); letter-spacing: 0.12em; color: var(--pine-deep); }
+.till-name-lg { margin: 0 0 1rem; font-weight: 600; }
+.till-copy { gap: 0.5rem; }
+.till-note { margin: 0.9rem 0 0; color: #57534e; font-size: 13px; line-height: 1.5; }
+.till-copy {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 100%; min-height: 48px;
+  border: 1.5px solid var(--pine); border-radius: 999px;
+  background: var(--pine); color: #fff;
+  font: 600 15px var(--font-family-primary);
+  cursor: pointer;
+  transition: background-color .18s ease, transform .12s ease;
+}
+.till-copy:hover { background: var(--pine-deep); }
+.till-copy:active { transform: scale(0.98); }
+.till-copy:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }

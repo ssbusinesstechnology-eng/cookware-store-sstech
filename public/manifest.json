@@ -1,6 +1,6 @@
 {
-  "name": "Cookware",
-  "short_name": "Cookware",
+  "name": "Advenco Kitchenware",
+  "short_name": "Advenco",
   "description": "Kitchenware, hotel supplies and decor in Nairobi. Pay with M-Pesa.",
   "start_url": "/",
   "scope": "/",
@@ -24,16 +24,28 @@
   ],
   "icons": [
     {
-      "src": "/Image/cookware-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/Image/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Image/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/Image/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "categories": ["shopping"],
   "shortcuts": [
     {
-      "name": "View Cookware",
+      "name": "Shop cookware",
       "short_name": "Cookware",
       "description": "Browse our cookware collection",
       "url": "/category/cookware",

@@ -32,7 +32,7 @@
 .icon-group { display: flex; align-items: center; gap: 0.25rem; }
 
 .logo { display: flex; align-items: center; }
-.logo-image { display: block; height: 40px; width: auto; max-width: 118px; object-fit: contain; }
+.logo-image { display: block; height: auto; width: 150px; max-width: 42vw; object-fit: contain; }
 
 .icon-button {
   position: relative;
@@ -215,7 +215,7 @@
     grid-template-areas: 'start search actions';
     gap: 1.25rem;
   }
-  .logo-image { height: 46px; }
+  .logo-image { width: 190px; max-width: none; }
   .header-nav {
     display: flex;
     gap: 1.5rem;

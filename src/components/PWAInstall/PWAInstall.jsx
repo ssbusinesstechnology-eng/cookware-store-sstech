@@ -73,7 +73,7 @@ export const PWAInstall = () => {
     <div className="pwa-install-container">
       <div className="pwa-install-card">
         <button className="pwa-close-btn" onClick={handleDismiss}>×</button>
-        <h3>Add Cookware to your home screen</h3>
+        <h3>Add Advenco Kitchenware to your home screen</h3>
         <p>Open the shop in one tap, full screen, like an app.</p>
         <div className="pwa-benefits">
           <div className="benefit-item">

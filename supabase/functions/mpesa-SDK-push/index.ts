@@ -109,7 +109,7 @@ serve(async (req) => {
         BusinessShortCode: shortcode,
         Password: password,
         Timestamp: timestamp,
-        TransactionType: 'CustomerPayBillOnline',
+        TransactionType: Deno.env.get('MPESA_TRANSACTION_TYPE') || 'CustomerPayBillOnline',
         Amount: amount,
         PartyA: phone,
         PartyB: shortcode,

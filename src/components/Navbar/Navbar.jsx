@@ -8,7 +8,7 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar-logo">
-        <Link to="/">Cookware Store</Link>
+        <Link to="/">Advenco Kitchenware</Link>
       </div>
       <div className="navbar-search">
         <input
