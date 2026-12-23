@@ -49,12 +49,7 @@ export function TillTag({ variant = 'hanging' }) {
           onClick={() => setOpen(true)}
           aria-label={`M-Pesa Buy Goods till number ${till.number}, ${till.name}. Open to copy.`}
         >
-          <span className="till-brand">Lipa na M-Pesa</span>
-          <span className="till-kind">Buy Goods Till Number</span>
-          <span className="till-digits" aria-hidden="true">
-            {digits.map((d, i) => <span key={i}>{d}</span>)}
-          </span>
-          <span className="till-name">{till.name}</span>
+          <img src="/Image/till-card.png" alt="" width="1610" height="977" className="till-img" />
         </button>
       </div>
 
@@ -71,9 +66,11 @@ export function TillTag({ variant = 'hanging' }) {
               <X size={18} />
             </button>
             <h2 id="till-title">Pay at the till</h2>
-            <p className="till-kind-lg">M-Pesa, Buy Goods Till Number</p>
-            <p className="till-number" aria-label={`Till number ${digits.join(' ')}`}>{till.number}</p>
-            <p className="till-name-lg">{till.name}</p>
+            <img
+              src="/Image/till-card.png"
+              alt={`Lipa na M-Pesa Buy Goods Till Number ${digits.join(' ')}, ${till.name}`}
+              className="till-img-lg"
+            />
             <button type="button" className="till-copy" onClick={copy}>
               {copied ? <Check size={16} /> : <Copy size={16} />}
               {copied ? 'Copied' : 'Copy till number'}
