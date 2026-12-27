@@ -10,14 +10,11 @@ import { whatsappLink } from '../../config/business';
 import { useReveal } from '../../utils/useReveal';
 import { useParallax } from '../../utils/useParallax';
 import { usePageMeta } from '../../utils/usePageMeta';
-import { ChristmasStory } from '../../components/ChristmasStory/ChristmasStory';
-import { isChristmas, christmas } from '../../config/business';
 import { useCurrency } from '../../context/CurrencyContext';
 import './Home.css';
 
 const BULK_MESSAGE = 'Hello Advenco Kitchenware, I am interested in a bulk quote for my hotel, restaurant or business.';
 
-const LIGHT_POINTS = Array.from({ length: 19 }, (_, n) => [Math.round(n * (1200 / 18)), Math.round(14 + 12 * Math.sin(n * 0.9))]);
 
 export function Home() {
   const { products, loading } = useProducts();
@@ -51,8 +48,6 @@ export function Home() {
   useReveal([loading, products.length, tab]);
   useParallax([loading, products.length, tab]);
   usePageMeta({});
-  const xmas = isChristmas();
-  const giftPicks = (products || []).filter(p => p.image_url && p.in_stock && Number(p.stock_quantity) > 0).slice(0, 6);
 
   // A photo for the hotels block: prefer a dinner/cutlery product.
   const bulkPhoto = (newestFirst.find(p => p.category_slug === 'plates' && p.image_url)
@@ -72,26 +67,11 @@ export function Home() {
 
   return (
     <div className="home-container">
-      <section className={`hero ${xmas ? 'hero-xmas' : ''}`}>
-        {xmas && (
-          <div className="xmas-deco" aria-hidden="true">
-            <svg className="xmas-lights" viewBox="0 0 1200 70" preserveAspectRatio="none">
-              <polyline points={LIGHT_POINTS.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#8c7a52" strokeWidth="1.5" />
-              {LIGHT_POINTS.map(([x, y], n) => (
-                <circle key={n} cx={x} cy={y + 5} r="4.5" className={`bulb bulb-${n % 3}`} style={{ animationDelay: `${(n % 5) * -0.7}s` }} />
-              ))}
-            </svg>
-            <span className="bauble bauble-gold" style={{ '--left': '2.4%', '--drop': '30px', '--size': '42px', '--delay': '0s' }} />
-            <span className="bauble bauble-red" style={{ '--left': '46%', '--drop': '24px', '--size': '38px', '--delay': '-1.6s' }} />
-            <span className="bauble bauble-gold bauble-small" style={{ '--left': '95%', '--drop': '60px', '--size': '44px', '--delay': '-3s' }} />
-          </div>
-        )}
+      <section className="hero">
         <div className="hero-copy">
-          <h1>{xmas ? 'Set a Christmas table worth gathering around' : 'Beautiful kitchenware for homes and hotels'}</h1>
+          <h1>Beautiful kitchenware for homes and hotels</h1>
           <p className="hero-lede">
-            {xmas
-              ? 'Tea sets, dinner sets and cutlery for the table, and gifts that will be used long after the holidays. Visit us at Kamukunji Gateway Mall, Nairobi.'
-              : 'Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Visit us at Kamukunji Gateway Mall, Nairobi.'}
+            {'Tea sets, dinner sets, cutlery and kitchen essentials, chosen to last. Visit us at Kamukunji Gateway Mall, Nairobi.'}
           </p>
           <div className="hero-actions">
             <a href="#shop" className="btn-solid">Shop now</a>
@@ -107,31 +87,6 @@ export function Home() {
           <HeroSlider products={heroProducts} />
         </div>
       </section>
-
-      {xmas && <ChristmasStory products={products} />}
-
-      {xmas && giftPicks.length > 0 && (
-        <section className="gifting reveal" aria-labelledby="gift-title">
-          <div className="gifting-copy">
-            <h2 id="gift-title">Gifts for the table, the kitchen and the host</h2>
-            <p>Tell us your budget and who it is for, and we will suggest a set and keep it ready for collection or delivery.</p>
-            <a className="btn-solid btn-berry" href={whatsappLink(christmas.giftMessage)} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={18} /> Help me choose a gift
-            </a>
-          </div>
-          <ul className="gifting-picks">
-            {giftPicks.map(p => (
-              <li key={p.id} className="gift-card">
-                <Link to={`/product/${p.id}`}>
-                  <span className="gift-photo"><img src={p.image_url} alt={p.name} loading="lazy" decoding="async" /></span>
-                  <span>{p.name}</span>
-                  <em>{formatPrice(p.price)}</em>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {!loading && categoryTiles.filter(t => t.image).length >= 3 && (
         <nav className="cat-grid reveal" aria-label="Shop by category">

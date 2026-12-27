@@ -81,8 +81,8 @@ button.btn-primary, a.btn-primary { background-image: none; box-shadow: none; }
   outline-offset: 2px;
   box-shadow: var(--btn-ring);
 }
-.hero:not(.hero-xmas) .btn-solid:focus-visible,
-.hero:not(.hero-xmas) .btn-ghost:focus-visible,
+.hero .btn-solid:focus-visible,
+.hero .btn-ghost:focus-visible,
 .split-feature .btn-solid:focus-visible,
 .split-feature .btn-ghost:focus-visible {
   outline-color: #fff;

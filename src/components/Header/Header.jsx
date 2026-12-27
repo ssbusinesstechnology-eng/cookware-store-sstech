@@ -7,7 +7,7 @@ import { useMobile } from '../../hooks/useMobile';
 import { supabase } from '../../utils/supabaseClient';
 import { checkIsStaff } from '../../utils/staff';
 import { categories } from '../../utils/categories';
-import { isChristmas, whatsappLink } from '../../config/business';
+import { whatsappLink } from '../../config/business';
 import './Header.css';
 
 export function Header() {
@@ -100,7 +100,7 @@ export function Header() {
 
   return (
     <>
-    <div className={`announce ${isChristmas() ? 'announce-xmas' : ''}`}>{isChristmas() && <strong>Merry Christmas from Advenco Kitchenware &nbsp;|&nbsp; </strong>}Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
+    <div className="announce">Free delivery &nbsp;|&nbsp; Pay with M-Pesa <span className="announce-extra">&nbsp;|&nbsp; Shop at Kamukunji Gateway Mall, Nairobi</span></div>
     <header className="header">
       <div className="header-container">
         <div className="header-row">
