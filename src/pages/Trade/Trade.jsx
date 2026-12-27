@@ -12,7 +12,7 @@ const empty = { name: '', business_name: '', phone: '', email: '', message: '', 
 export function Trade() {
   usePageMeta({
     title: 'Trade and bulk orders',
-    description: 'Hotels, restaurants and caterers: list what you need and get a quote from Cookware, Nairobi.',
+    description: 'Hotels, restaurants and caterers: list what you need and get a quote from Advenco Kitchenware, Nairobi.',
   });
   const { items, setQuantity, remove, clear } = useQuote();
   const [form, setForm] = useState(empty);
@@ -53,7 +53,7 @@ export function Trade() {
   };
 
   if (state.status === 'done') {
-    const text = `Hello Cookware, I just sent a quote request${form.business_name ? ` for ${form.business_name}` : ''}. `
+    const text = `Hello Advenco Kitchenware, I just sent a quote request${form.business_name ? ` for ${form.business_name}` : ''}. `
       + (sentItems.length ? `Items: ${sentItems.map(i => `${i.quantity} x ${i.name}`).join(', ')}.` : '');
     return (
       <div className="page trade-done">
@@ -127,7 +127,7 @@ export function Trade() {
           <button type="submit" className="page-cta trade-submit" disabled={state.status === 'sending' || !form.name.trim() || !form.phone.trim()}>
             {state.status === 'sending' ? 'Sending' : 'Request a quote'}
           </button>
-          <p className="trade-note">Prefer to talk? Call {business.phoneDisplay} or <a href={whatsappLink('Hello Cookware, I would like a trade quote.')} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.</p>
+          <p className="trade-note">Prefer to talk? Call {business.phoneDisplay} or <a href={whatsappLink('Hello Advenco Kitchenware, I would like a trade quote.')} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a>.</p>
         </form>
       </div>
     </div>

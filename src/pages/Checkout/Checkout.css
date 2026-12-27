@@ -175,3 +175,6 @@
 
 .empty-cart-message { padding: 3rem 1rem; text-align: center; }
 .empty-cart-message p { color: var(--muted); }
+
+.till-aside { margin: 1rem 0 0; }
+.till-aside p { margin: 0 0 0.6rem; color: #57534e; font-size: 14px; }

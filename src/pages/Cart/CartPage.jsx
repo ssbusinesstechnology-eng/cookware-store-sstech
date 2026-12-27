@@ -87,7 +87,7 @@ export function CartPage() {
           
           <a
             className="continue-shopping"
-            href={whatsappLink(`Hello Cookware, I would like to order:\n${cart.map(i => `${i.quantity} x ${i.name}`).join('\n')}\nTotal: ${formatPrice(getTotalPrice())}`)}
+            href={whatsappLink(`Hello Advenco Kitchenware, I would like to order:\n${cart.map(i => `${i.quantity} x ${i.name}`).join('\n')}\nTotal: ${formatPrice(getTotalPrice())}`)}
             target="_blank"
             rel="noopener noreferrer"
           >

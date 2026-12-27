@@ -23,7 +23,7 @@ function stepIndex(o) {
 }
 
 export function Track() {
-  usePageMeta({ title: 'Track your order', description: 'Check the status of your Cookware order with your order number and phone number.' });
+  usePageMeta({ title: 'Track your order', description: 'Check the status of your Advenco Kitchenware order with your order number and phone number.' });
   const { formatPrice } = useCurrency();
   const [ref, setRef] = useState('');
   const [phone, setPhone] = useState('');
@@ -73,7 +73,7 @@ export function Track() {
           {cancelled ? (
             <p className="track-error">
               This order was {o.status === 'cancelled' ? 'cancelled' : 'not paid'}. If that is unexpected,{' '}
-              <a href={whatsappLink(`Hello Cookware, I need help with order ${o.order_ref}.`)} target="_blank" rel="noopener noreferrer">message us</a>.
+              <a href={whatsappLink(`Hello Advenco Kitchenware, I need help with order ${o.order_ref}.`)} target="_blank" rel="noopener noreferrer">message us</a>.
             </p>
           ) : (
             <ol className="track-steps">

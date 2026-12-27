@@ -11,6 +11,7 @@ import {
   formatCurrency,
 } from '../../utils/paymentService';
 import { supabase } from '../../utils/supabaseClient';
+import { TillTag } from '../../components/TillTag/TillTag';
 import './Checkout.css';
 
 const POLL_EVERY_MS = 3000;
@@ -274,6 +275,11 @@ export function Checkout() {
               </div>
             </div>
 
+            <div className="till-aside">
+              <p>Paying in person or by phone at the shop? Use our till.</p>
+              <TillTag variant="inline" />
+            </div>
+
             <div className="mpesa-payment">
               <div className="form-group">
                 <label>M-Pesa Phone Number *</label>
@@ -317,6 +323,7 @@ export function Checkout() {
               )}
               <button
                 className="btn-primary"
+                aria-busy={isProcessing}
                 onClick={handleMpesaPayment}
                 disabled={isProcessing || waiting}
               >

@@ -94,8 +94,8 @@ export function Login() {
       {/* Left Section - Info */}
       <div className="login-left">
         <div className="login-info">
-          <h1>Cookware</h1>
-          <p>Premium Cookware & Kitchen Essentials</p>
+          <h1>Advenco Kitchenware</h1>
+          <p>Hotel supplies, kitchenware and decor</p>
           
           <div className="login-features">
             <div className="feature">

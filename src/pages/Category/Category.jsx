@@ -8,7 +8,7 @@ import './Category.css';
 
 export function Category() {
   const { category } = useParams();
-  usePageMeta({ title: categoryLabel(category), description: `Shop ${categoryLabel(category)} at Cookware, Nairobi. Pay with M-Pesa.` });
+  usePageMeta({ title: categoryLabel(category), description: `Shop ${categoryLabel(category)} at Advenco Kitchenware, Nairobi. Pay with M-Pesa.` });
   const { getProductsByCategory } = useProducts();
   const products = getProductsByCategory(category);
 
