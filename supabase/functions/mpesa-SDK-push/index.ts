@@ -112,7 +112,9 @@ serve(async (req) => {
         TransactionType: Deno.env.get('MPESA_TRANSACTION_TYPE') || 'CustomerPayBillOnline',
         Amount: amount,
         PartyA: phone,
-        PartyB: shortcode,
+        // Buy Goods: BusinessShortCode is the store/head-office number Safaricom issues for the API,
+        // PartyB is the till customers pay to. Paybill and sandbox: same number, so leave unset.
+        PartyB: Deno.env.get('MPESA_PARTY_B') || shortcode,
         PhoneNumber: phone,
         CallBackURL: callbackUrl,
         // Safaricom limits these to 12 and 13 characters. Payments are matched by
